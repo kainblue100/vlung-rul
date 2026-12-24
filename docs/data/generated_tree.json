@@ -1,0 +1,9 @@
+{
+ "n_branches": 365,
+ "n_terminal": 183,
+ "Rb": 1.387887887887888,
+ "rb3_volume_ml": 321.0314346313477,
+ "ct_b3_diameter_mm": 3.3191633224487305,
+ "layout": "[u32 n][u32 0][f32 n*6 seg xyz0 xyz1][f32 n*3 d,order,n_term]",
+ "note": "生成树: 体积填充分支算法 + Horsfield 1968 定径"
+}

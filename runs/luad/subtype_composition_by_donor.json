@@ -1,0 +1,108 @@
+{
+ "A/P": {
+  "n_donors": 6,
+  "n_cells": 51145,
+  "mean_pct": {
+   "epi/tumor": 36.5,
+   "myeloid": 17.8,
+   "T/NK": 33.2,
+   "B/plasma": 5.7,
+   "stromal": 3.2,
+   "endoth": 2.3
+  },
+  "sd_pct": {
+   "epi/tumor": 27.6,
+   "myeloid": 6.9,
+   "T/NK": 20.6,
+   "B/plasma": 8.5,
+   "stromal": 2.7,
+   "endoth": 1.7
+  },
+  "per_donor_cells": {
+   "KNUH12": 9252,
+   "KNUH14": 8360,
+   "KNUH16": 8387,
+   "KNUH19": 5834,
+   "KNUH20": 6964,
+   "KNUH22": 12348
+  }
+ },
+ "A/P + Solid": {
+  "n_donors": 5,
+  "n_cells": 24582,
+  "mean_pct": {
+   "epi/tumor": 38.6,
+   "myeloid": 16.7,
+   "T/NK": 33.3,
+   "B/plasma": 6.7,
+   "stromal": 2.3,
+   "endoth": 0.7
+  },
+  "sd_pct": {
+   "epi/tumor": 17.7,
+   "myeloid": 13.1,
+   "T/NK": 17.6,
+   "B/plasma": 7.4,
+   "stromal": 1.3,
+   "endoth": 0.6
+  },
+  "per_donor_cells": {
+   "KNUH04": 5219,
+   "KNUH05": 7612,
+   "KNUH06": 3035,
+   "KNUH08": 937,
+   "KNUH13": 7779
+  }
+ },
+ "MP": {
+  "n_donors": 3,
+  "n_cells": 20993,
+  "mean_pct": {
+   "epi/tumor": 27.3,
+   "myeloid": 19.8,
+   "T/NK": 41.6,
+   "B/plasma": 6.4,
+   "stromal": 1.6,
+   "endoth": 1.2
+  },
+  "sd_pct": {
+   "epi/tumor": 23.2,
+   "myeloid": 7.6,
+   "T/NK": 22.9,
+   "B/plasma": 5.2,
+   "stromal": 1.1,
+   "endoth": 0.5
+  },
+  "per_donor_cells": {
+   "KNUH01": 8084,
+   "KNUH09": 7030,
+   "KNUH18": 5879
+  }
+ },
+ "Solid": {
+  "n_donors": 4,
+  "n_cells": 20546,
+  "mean_pct": {
+   "epi/tumor": 30.9,
+   "myeloid": 29.1,
+   "T/NK": 27.7,
+   "B/plasma": 7.6,
+   "stromal": 1.5,
+   "endoth": 0.3
+  },
+  "sd_pct": {
+   "epi/tumor": 34.9,
+   "myeloid": 23.0,
+   "T/NK": 21.7,
+   "B/plasma": 12.2,
+   "stromal": 2.2,
+   "endoth": 0.4
+  },
+  "per_donor_cells": {
+   "KNUH02": 5162,
+   "KNUH03": 4902,
+   "KNUH07": 7395,
+   "KNUH11": 3087
+  }
+ }
+}

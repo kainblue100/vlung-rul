@@ -1,0 +1,18 @@
+{
+ "regions": {
+  "B1": 528.4362243652344,
+  "B2": 436.46098632812505,
+  "B3": 321.0314346313477,
+  "OTHER_RIGHT": 1437.0995986938476
+ },
+ "right_ml": 2723.0282440185547,
+ "rul_ml": 1285.928645324707,
+ "rb3_ml": 321.0314346313477,
+ "order": [
+  "B1",
+  "B2",
+  "B3",
+  "OTHER_RIGHT"
+ ],
+ "note": "territory = airway Voronoi approximation, NOT measured fissures"
+}

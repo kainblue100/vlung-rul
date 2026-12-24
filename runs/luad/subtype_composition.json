@@ -1,0 +1,54 @@
+{
+ "A/P": {
+  "n_cells": 51145,
+  "n_donors": 6,
+  "composition_pct": {
+   "epithelial/tumor": 33.2,
+   "myeloid": 18.6,
+   "T/NK": 35.5,
+   "B/plasma": 6.0,
+   "stromal": 3.1,
+   "endothelial": 2.3,
+   "other": 1.4
+  }
+ },
+ "A/P + Solid": {
+  "n_cells": 24582,
+  "n_donors": 5,
+  "composition_pct": {
+   "epithelial/tumor": 38.9,
+   "myeloid": 17.5,
+   "T/NK": 30.8,
+   "B/plasma": 8.2,
+   "stromal": 2.7,
+   "endothelial": 0.7,
+   "other": 1.2
+  }
+ },
+ "MP": {
+  "n_cells": 20993,
+  "n_donors": 3,
+  "composition_pct": {
+   "epithelial/tumor": 25.2,
+   "myeloid": 19.6,
+   "T/NK": 43.6,
+   "B/plasma": 6.6,
+   "stromal": 1.6,
+   "endothelial": 1.2,
+   "other": 2.3
+  }
+ },
+ "Solid": {
+  "n_cells": 20546,
+  "n_donors": 4,
+  "composition_pct": {
+   "epithelial/tumor": 25.4,
+   "myeloid": 34.7,
+   "T/NK": 28.0,
+   "B/plasma": 7.3,
+   "stromal": 1.1,
+   "endothelial": 0.2,
+   "other": 3.1
+  }
+ }
+}
