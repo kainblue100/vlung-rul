@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const $=id=>document.getElementById(id), D='./data/';
-let PROV,GEN,ORG,DEL,MAN, genCanvas=[], lesMin,lesSize,bboxMin,bboxSize;
+let PROV,GEN,ORG,DEL,MAN, genCanvas=[], lesMin,lesSize,bboxMin,bboxSize, pcurve, ctr;
 
 const view=$('view');
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0a0d12);
@@ -126,10 +126,14 @@ function lodName(f){ return f>150?'器官':f>30?'段':f>6?'小叶':f>1.6?'腺泡
 
 (async()=>{
   resize();
-  [PROV,GEN,ORG,DEL,MAN]=await Promise.all(['provenance','genesis','organ_volume','delivery','manifest']
+  let SPA,REG,SPOTS,DRUG,DEP;
+  [PROV,GEN,ORG,DEL,MAN,SPA,REG,SPOTS,DRUG,DEP]=await Promise.all(
+    ['provenance','genesis','organ_volume','delivery','manifest',
+     'spatial_luad','registration','placed_spots','drug_model','deposition']
     .map(n=>fetch(D+n+'.json').then(r=>r.json())));
+  const SP=MAN.spacing_zyx;
   bboxMin=new THREE.Vector3(...ORG.bbox_min_mm); bboxSize=new THREE.Vector3(...ORG.bbox_size_mm);
-  const V=GEN.volumes, ctr=new THREE.Vector3(...V.center_mm);
+  const V=GEN.volumes; ctr=new THREE.Vector3(...V.center_mm);
   lesSize=new THREE.Vector3(V.box_mm,V.box_mm,V.box_mm);
   lesMin=ctr.clone().sub(lesSize.clone().multiplyScalar(0.5));
   // 体数据 canvas
@@ -172,13 +176,13 @@ function lodName(f){ return f>150?'器官':f>30?'段':f>6?'小叶':f>1.6?'腺泡
   reg('tree_tb','终末细支气管',
     treeOf([1],(c)=>c.setRGB(.55,.78,.85)),'LIT_FIT',[40,0.8],'Horsfield 9.85 条/小叶支气管');
   // --- 递送路径 ---
-  const pcurve=new THREE.CatmullRomCurve3(DEL.path.pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+  pcurve=new THREE.CatmullRomCurve3(DEL.path.pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
   reg('path','药物递送路径',
     new THREE.Line(new THREE.BufferGeometry().setFromPoints(pcurve.getPoints(260)),
       new THREE.LineBasicMaterial({color:0xf0883e,transparent:true,opacity:.8})),
     'LIT_FIT',[420,1.2],'段支气管→小叶支气管的树内回溯路径');
   // --- 病灶 ---
-  reg('lesion','腺癌病灶（贴壁/浸润）',buildLesion(),'SIM',[120,0.6],'反应扩散模拟输出');
+  const _les=buildLesion(); reg('lesion','腺癌病灶（贴壁/浸润）',_les,'SIM',[120,0.6],'反应扩散模拟输出');
   // --- 细胞占位 ---
   L.cells={obj:null,label:'肺泡与细胞',ev:'CONSTR',range:[2.2,0.3],note:'（推近后生成）',user:true};
   // --- 空间组学占位 ---
@@ -200,6 +204,128 @@ function lodName(f){ return f>150?'器官':f>30?'段':f>6?'小叶':f>1.6?'腺泡
   $('open').innerHTML=PROV.layers.filter(l=>l.issue).slice(0,20).map(l=>
     `<tr><td>${l.layer}<div class="iss">${l.issue}</div></td></tr>`).join('');
 
+
+  // ---------- 空间转录组: 按强行配准的位置画点云 ----------
+  const MODS=["hypoxia","proliferation","emt","angiogenesis","myeloid","epithelial"];
+  const MODCN={hypoxia:"缺氧",proliferation:"增殖",emt:"EMT",angiogenesis:"血管生成",myeloid:"髓系免疫",epithelial:"上皮"};
+  let curMod="epithelial", omicsPts=null;
+  function buildOmics(){
+    if(omicsPts){root.remove(omicsPts);omicsPts.geometry.dispose();}
+    const si=+$('sec').value, sec=SPA.sections[si], pl=SPOTS[sec.id];
+    if(!pl){omicsPts=null;return;}
+    const n=pl.vx.length, pos=new Float32Array(n*3), col=new Float32Array(n*3);
+    const v=sec[curMod], lo=Math.min(...v), hi=Math.max(...v), c=new THREE.Color();
+    for(let i=0;i<n;i++){
+      pos[i*3]=pl.vx[i]*SP[2]; pos[i*3+1]=pl.vy[i]*SP[1]; pos[i*3+2]=pl.z*SP[0];
+      const t=(v[i]-lo)/((hi-lo)||1);
+      c.setHSL(0.62-0.62*t,0.85,0.30+0.35*t);
+      col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;
+    }
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    g.setAttribute('color',new THREE.BufferAttribute(col,3));
+    omicsPts=new THREE.Points(g,new THREE.PointsMaterial({size:0.42,vertexColors:true,sizeAttenuation:true}));
+    root.add(omicsPts); L.omics.obj=omicsPts;
+    const st=sec[curMod+'_stats'];
+    L.omics.note=`${sec.label} · ${MODCN[curMod]} ${st.mean.toFixed(3)}±${st.sd.toFixed(3)} · 基因覆盖 ${sec.gene_coverage[curMod]}`;
+    const r=REG.sections[si];
+    $('regtab').innerHTML=`<tr><td>落在 RUL 外 / 落进气道腔</td><td style="text-align:right">${r.out_of_rul_pct}% / ${r.in_airway_lumen_pct}%</td></tr>
+      <tr><td>r(血管生成, 到血管距离)</td><td style="text-align:right">${r.r_angiogenesis_vs_dvessel>=0?'+':''}${r.r_angiogenesis_vs_dvessel}</td></tr>
+      <tr><td>r(缺氧, 到血管距离)</td><td style="text-align:right">${r.r_hypoxia_vs_dvessel>=0?'+':''}${r.r_hypoxia_vs_dvessel}</td></tr>`;
+    $('regnote').textContent=REG.negative_control;
+  }
+  $('sec').innerHTML=SPA.sections.map((x,i)=>`<option value="${i}">${x.label}</option>`).join('');
+  $('chips').innerHTML=MODS.map(m=>`<span class="chip${m===curMod?' on':''}" data-m="${m}"
+    style="display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;margin:2px 3px 2px 0;cursor:pointer;background:${m===curMod?'#1f6feb33':'#21262d'};color:${m===curMod?'#58a6ff':'#8b949e'}">${MODCN[m]}</span>`).join('');
+  $('chips').addEventListener('click',e=>{const m=e.target.dataset.m;if(!m)return;curMod=m;
+    [...$('chips').children].forEach(x=>{const on=x.dataset.m===m;
+      x.style.background=on?'#1f6feb33':'#21262d';x.style.color=on?'#58a6ff':'#8b949e';});buildOmics();});
+  $('sec').addEventListener('change',buildOmics);
+  L.omics.user=true; buildOmics();
+
+  // ---------- 给药与药效 ----------
+  const keF=t=>Math.LN2/t;
+  function kaF(ke,tm){let lo=ke*1.0001,hi=ke*500;for(let i=0;i<70;i++){const m=(lo+hi)/2;(Math.log(m/ke)/(m-ke)>tm)?lo=m:hi=m;}return (lo+hi)/2;}
+  function conc(d,mg,t){const p=d.pk,ke=keF(p.t_half_h),ka=kaF(ke,Math.max(p.tmax_h,.05));
+    const C0=p.bioavailability*(mg*1000/p.mw_g_per_mol)/p.vd_L, iv=d.interval_h||24; let C=0;
+    for(let n=0;n*iv<=t&&n<400;n++){const dt=t-n*iv;C+=C0*(ka/(ka-ke))*(Math.exp(-ke*dt)-Math.exp(-ka*dt));}
+    return Math.max(C,0);}
+  function tumorVol(d,mg,hours,vdt){
+    const kg=Math.LN2/(vdt*24); let V=1; const dt=1;
+    for(let t=0;t<hours;t+=dt){const C=conc(d,mg,t),pd=d.pd;
+      const kill=t>pd.delay_h?pd.emax_kill_per_h*Math.pow(C,pd.hill)/(Math.pow(pd.ec50_um,pd.hill)+Math.pow(C,pd.hill)):0;
+      V+=dt*(kg*V*(1-V/8)-kill*V); if(V<1e-4)return 1e-4;}
+    return V;}
+  function drawPK(d,mg,mark){
+    const cv=$('pk'),w=cv.width=cv.clientWidth*2,h=cv.height=240,g=cv.getContext('2d');
+    g.clearRect(0,0,w,h);
+    const T=Math.min(d.pk.t_half_h*4,96),N=240,ys=[];
+    for(let i=0;i<=N;i++)ys.push(conc(d,mg,T*i/N));
+    const cmax=Math.max(...ys)||1;
+    g.strokeStyle='#30363d';g.lineWidth=2;
+    for(let i=0;i<=3;i++){const y=h-18-(h-38)*i/3;g.beginPath();g.moveTo(44,y);g.lineTo(w-8,y);g.stroke();}
+    g.strokeStyle='#58a6ff';g.lineWidth=3;g.beginPath();
+    ys.forEach((v,i)=>{const x=44+(w-52)*i/N,y=h-18-(h-38)*v/cmax;i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();
+    const ec=d.pd.ec50_um;
+    if(ec<cmax){const y=h-18-(h-38)*ec/cmax;g.strokeStyle='#f0883e';g.setLineDash([6,4]);g.lineWidth=2;
+      g.beginPath();g.moveTo(44,y);g.lineTo(w-8,y);g.stroke();g.setLineDash([]);
+      g.fillStyle='#f0883e';g.font='18px sans-serif';g.fillText('EC50',50,y-6);}
+    if(mark!=null&&mark<=T){const x=44+(w-52)*mark/T;g.strokeStyle='#e6edf3';g.lineWidth=2;
+      g.beginPath();g.moveTo(x,18);g.lineTo(x,h-18);g.stroke();}
+    g.fillStyle='#8b949e';g.font='18px sans-serif';
+    g.fillText(cmax.toFixed(3)+' µM',4,22);g.fillText(T.toFixed(0)+' h',w-56,h-2);
+    return cmax;}
+  function showDep(d){
+    const inh=d.route.indexOf('吸入')>=0; $('aer').style.display=inh?'block':'none';
+    if(!inh){$('depbox').innerHTML=`<table><tr><td class="n">经动脉树灌注，区内按 exp(−d/150µm) 衰减。
+      本例动静脉分离有偏倚（动脉 68.8%／静脉 27.2%），灌注区划分不可靠。</td></tr></table>`;return;}
+    const mm=[1,3,5][+$('mmad').value]; $('mmadL').textContent=mm.toFixed(1)+' µm';
+    const r=DEP.results.find(x=>Math.abs(x.mmad_um-mm)<.01);
+    $('depbox').innerHTML=`<table><tr><td>树内总沉积</td><td style="text-align:right">${(r.total_deposited*100).toFixed(1)}%</td></tr>
+      <tr><td>到达肺泡</td><td style="text-align:right">${(r.reaching_alveoli*100).toFixed(1)}%</td></tr>
+      <tr><td class="n" colspan="2">未计口咽部截留，是"进入右上叶那部分气溶胶"的分配。</td></tr></table>`;}
+  $('drug').innerHTML=Object.entries(DRUG.drugs).map(([k,v])=>`<option value="${k}">${k} · ${v.class}</option>`).join('');
+  let hours=0, playing=false, phase=0, pT=0;
+  const pill=new THREE.Mesh(new THREE.SphereGeometry(1.1,16,12),new THREE.MeshBasicMaterial({color:0xffc078}));
+  pill.visible=false; root.add(pill);
+  function doseMg(){const d=DRUG.drugs[$('drug').value];
+    const base=d.dose_mg||(d.dose_mg_per_m2*DRUG.patient.bsa_m2);
+    return base*(+$('dose').value)/100;}
+  function refreshDrug(){
+    const d=DRUG.drugs[$('drug').value], mg=doseMg();
+    $('doseL').textContent=mg.toFixed(0)+' mg';
+    $('drugmeta').textContent=`${d.class} · ${d.route} · ${d.dose_source}`;
+    const cmax=drawPK(d,mg,phase===2?hours:null); showDep(d);
+    $('pktab').innerHTML=`<tr><td>峰浓度</td><td style="text-align:right">${cmax.toFixed(3)} µM</td></tr>
+      <tr><td>游离峰浓度</td><td style="text-align:right">${(cmax*(1-d.pk.protein_bound)).toFixed(4)} µM</td></tr>
+      <tr><td class="n" colspan="2">多剂量叠加。Emax 是按临床反应反解的标定量，不是实测速率常数。</td></tr>`;}
+  ['drug','dose','mmad'].forEach(id=>$(id).addEventListener('input',refreshDrug));
+  $('play').onclick=()=>{ if(!playing&&phase===0){phase=1;pT=0;hours=0;playing=true;goFov(60,ctr);}
+    else playing=!playing; $('play').textContent=playing?'⏸ 暂停':'▶ 继续'; };
+  $('rst').onclick=()=>{playing=false;phase=0;pT=0;hours=0;pill.visible=false;
+    $('play').textContent='▶ 递送动画';lesion.scale.setScalar(1);refreshDrug();};
+  refreshDrug();
+  window.__drugTick=(dt)=>{
+    window.__busy=playing&&phase>0;
+    if(!playing) return;
+    const ts=+$('tscale').value, d=DRUG.drugs[$('drug').value], mg=doseMg();
+    if(phase===1){
+      pT+=dt; const u=Math.min(1,pT/7);
+      const p=pcurve.getPointAt(u); pill.position.copy(p); pill.visible=true;
+      const look=pcurve.getPointAt(Math.min(1,u+0.02));
+      ctl.target.lerp(p,0.15);
+      cam.position.lerp(p.clone().add(look.clone().sub(p).normalize().multiplyScalar(-26)).add(new THREE.Vector3(0,12,14)),0.1);
+      $('act').textContent=`递送中 ${(u*DEL.path.total_len_mm).toFixed(0)} / ${DEL.path.total_len_mm.toFixed(0)} mm`;
+      if(u>=1){phase=2;pT=0;pill.visible=false;}
+    } else if(phase===2){
+      hours+=dt*ts;
+      const V=tumorVol(d,mg,hours,631);
+      lesion.scale.setScalar(Math.cbrt(Math.max(V,1e-4)));
+      $('act').textContent=`药效 T=${(hours/24).toFixed(2)} 天 · 病灶相对体积 ${(V*100).toFixed(1)}%`;
+      refreshDrug();
+      if(hours>24*60){playing=false;$('play').textContent='▶ 重放';}
+    }};
+
   // --- 尺度与病程 ---
   const R=bboxSize.length()*0.5;
   ctl.target.copy(bboxMin).add(bboxSize.clone().multiplyScalar(0.5));
@@ -218,6 +344,7 @@ function lodName(f){ return f>150?'器官':f>30?'段':f>6?'小叶':f>1.6?'腺泡
   let last=performance.now();
   (function loop(now){requestAnimationFrame(loop);
     const dt=(now-last)/1000;last=now; ctl.update();
+    if(window.__drugTick) window.__drugTick(dt);
     const f=curFov();
     $('fov').textContent=f>1?f.toFixed(0)+' mm':(f*1000).toFixed(0)+' µm';
     $('fovl').textContent=$('fov').textContent;
@@ -236,7 +363,7 @@ function lodName(f){ return f>150?'器官':f>30?'段':f>6?'小叶':f>1.6?'腺泡
       if(di!==patchDay||ctl.target.distanceTo(patchCtr)>PATCH_MM*0.30) buildPatch(ctl.target.clone(),di);
       if(patch) patch.visible=true;
     } else if(patch) patch.visible=false;
-    $('act').textContent=active.length?('在显: '+active.join(' · ')):'（此尺度无激活图层）';
+    if(!window.__busy) $('act').textContent=active.length?('在显: '+active.join(' · ')):'（此尺度无激活图层）';
     // 当前可见层的证据
     const seen=new Set(active);
     $('prov').innerHTML=PROV.layers.filter(p=>[...seen].some(s=>p.layer.includes(s.slice(0,4))||s.includes(p.layer.slice(0,4))))
