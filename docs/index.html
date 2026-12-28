@@ -1,63 +1,61 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>虚拟人右上叶前段 (RB3) · 多尺度模型</title>
+<title>虚拟人右上叶 · 多尺度肺模型</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b0e14;color:#dde3ec;font:14px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
 #view{position:fixed;inset:0}
-#panel{position:fixed;top:0;right:0;width:400px;max-width:92vw;height:100vh;overflow-y:auto;
- background:rgba(13,17,25,.94);border-left:1px solid #1e2836;padding:18px 20px 60px;backdrop-filter:blur(6px)}
-h1{font-size:17px;margin:0 0 4px;color:#eaf0f8}
-h2{font-size:13px;margin:22px 0 8px;color:#6fa8dc;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #1e2836;padding-bottom:5px}
-.sub{color:#7d8da3;font-size:12px;margin-bottom:14px}
-label{display:flex;align-items:center;gap:9px;padding:5px 0;cursor:pointer;font-size:13px}
+#panel{position:fixed;top:0;right:0;width:420px;max-width:94vw;height:100vh;overflow-y:auto;
+ background:rgba(13,17,25,.95);border-left:1px solid #1e2836;padding:18px 20px 70px;backdrop-filter:blur(6px)}
+h1{font-size:17px;margin:0 0 3px;color:#eaf0f8}
+h2{font-size:12px;margin:22px 0 8px;color:#6fa8dc;text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid #1e2836;padding-bottom:5px}
+.sub{color:#7d8da3;font-size:12px;margin-bottom:12px}
+label{display:flex;align-items:center;gap:9px;padding:4px 0;cursor:pointer;font-size:13px}
 input[type=checkbox]{accent-color:#4a90d9;width:15px;height:15px}
 .sw{width:11px;height:11px;border-radius:2px;flex:none}
-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:12px}
 td,th{padding:4px 5px;border-bottom:1px solid #1a2231;text-align:left;vertical-align:top}
 th{color:#7d8da3;font-weight:500}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
-.tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:3px;margin-right:4px;white-space:nowrap}
-.t-ct{background:#1d3f5e;color:#8fc4ef}
-.t-gen{background:#4a3a14;color:#e3bd6a}
-.t-lit{background:#2a2a3e;color:#a8a8d4}
-.t-apx{background:#4a2020;color:#e89090}
-.warn{background:#2a1a1a;border-left:3px solid #c0564a;padding:9px 11px;margin:10px 0;font-size:12px;color:#e8b4ae;border-radius:0 3px 3px 0}
-.ok{color:#7bc96f}.bad{color:#e89090}
+.tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:3px;white-space:nowrap}
+.t-ct{background:#1d3f5e;color:#8fc4ef}.t-gen{background:#4a3a14;color:#e3bd6a}
+.t-lit{background:#2a2a3e;color:#a8a8d4}.t-apx{background:#4a2020;color:#e89090}
+.warn{background:#2a1a1a;border-left:3px solid #c0564a;padding:9px 11px;margin:9px 0;font-size:12px;color:#e8b4ae;border-radius:0 3px 3px 0}
+.fix{background:#1a2420;border-left:3px solid #4a9a6a;padding:9px 11px;margin:9px 0;font-size:12px;color:#a8d8bc;border-radius:0 3px 3px 0}
+.ok{color:#7bc96f}.bad{color:#e89090}.dim{color:#5d6b80}
 button{background:#1b2634;color:#cfe0f3;border:1px solid #2b3b50;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:12px;margin:3px 4px 3px 0}
-button:hover{background:#243247}
-button.on{background:#2d5280;border-color:#4a90d9}
+button:hover{background:#243247}button.on{background:#2d5280;border-color:#4a90d9}
+img.slice{width:100%;border-radius:4px;border:1px solid #1e2836;margin-top:6px}
 #hint{position:fixed;left:14px;bottom:12px;color:#5d6b80;font-size:11px}
 #load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:#6fa8dc}
 </style></head><body>
 <div id="view"></div><div id="load">载入中…</div>
 <div id="panel">
- <h1>虚拟人右上叶前段（RB3）</h1>
- <div class="sub">多尺度气道模型 · 每个元素标注证据来源</div>
+ <h1>虚拟人右上叶（RUL）</h1>
+ <div class="sub">B1 尖段 · B2 后段 · B3 前段 · 多尺度气道与血管</div>
+ <div class="warn"><b>这不是验证。</b>人工生成的器官无法被证明「正确」。下表只在可比的量上与实测比对，并区分「有检验力」与「由构造决定」的指标。</div>
 
- <div class="warn"><b>这不是验证。</b>人工生成的器官无法被证明「正确」。下表只是把生成结果与已发表实测值在可比的量上比对，报告吻合与偏离。</div>
-
- <h2>图层</h2>
- <div id="layers"></div>
-
+ <h2>图层</h2><div id="layers"></div>
  <h2>动态</h2>
- <div>
-  <button id="bBreath">呼吸</button>
-  <button id="bFlow">气流</button>
-  <button id="bReset">复位视角</button>
- </div>
+ <div><button id="bBreath">呼吸</button><button id="bFlow">气流</button><button id="bReset">复位视角</button></div>
  <div class="sub" style="margin-top:8px" id="dyn"></div>
 
- <h2>证据来源</h2>
- <table><tbody id="prov"></tbody></table>
+ <h2>规模</h2><table><tbody id="scale"></tbody></table>
+
+ <h2>证据来源</h2><table><tbody id="prov"></tbody></table>
 
  <h2>一致性检查</h2>
- <div class="sub">生成值为 10 次独立实现的均值 ± 标准差</div>
- <table><thead><tr><th>量</th><th class="n">生成</th><th class="n">实测/目标</th></tr></thead><tbody id="chk"></tbody></table>
+ <div class="sub">期望值由实测量推导，不引用无来源区间</div>
+ <table><thead><tr><th>量</th><th class="n">模型</th><th class="n">期望</th></tr></thead><tbody id="chk"></tbody></table>
 
- <h2>已知偏离</h2>
- <div id="dev"></div>
+ <h2>虚拟切片 10×10 mm</h2>
+ <div class="sub">2 µm/像素。可见白色细支气管腔与红色肺动脉<b>成对伴行</b>。</div>
+ <img class="slice" src="./data/slice.png" alt="虚拟切片">
+ <div class="warn"><b>肉眼判据不通过。</b>终末细支气管聚成簇（本项目自每个小叶支气管末端放射状撒开所致）；管壁为完美圆环，未建教材所述的黏膜皱褶；上皮无细胞；动脉为均匀红斑；肺泡管不可辨；无小叶间隔、肺静脉与胸膜。</div>
+
+ <h2>过程中的自我更正</h2><div id="fixes"></div>
+ <h2>已知偏离</h2><div id="dev"></div>
 </div>
 <div id="hint">左键旋转 · 滚轮缩放 · 右键平移</div>
 
@@ -68,7 +66,6 @@ button.on{background:#2d5280;border-color:#4a90d9}
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-
 const D='./data/';
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0b0e14);
 const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.5,5000);
@@ -76,166 +73,145 @@ const ren=new THREE.WebGLRenderer({antialias:true});
 ren.setSize(innerWidth,innerHeight); ren.setPixelRatio(Math.min(devicePixelRatio,2));
 document.getElementById('view').appendChild(ren.domElement);
 const ctl=new OrbitControls(cam,ren.domElement); ctl.enableDamping=true;
-scene.add(new THREE.AmbientLight(0xffffff,.55));
-const dl=new THREE.DirectionalLight(0xffffff,.85); dl.position.set(1,1,1); scene.add(dl);
-const dl2=new THREE.DirectionalLight(0x88aaff,.35); dl2.position.set(-1,-.5,-1); scene.add(dl2);
+scene.add(new THREE.AmbientLight(0xffffff,.58));
+const dl=new THREE.DirectionalLight(0xffffff,.8); dl.position.set(1,1,1); scene.add(dl);
+const dl2=new THREE.DirectionalLight(0x88aaff,.3); dl2.position.set(-1,-.5,-1); scene.add(dl2);
 
-async function loadMesh(name){
-  const [buf,meta]=await Promise.all([
-    fetch(D+name+'.bin').then(r=>r.arrayBuffer()),
-    fetch(D+name+'.json').then(r=>r.json())]);
-  const dv=new DataView(buf); const nv=dv.getUint32(0,true), nf=dv.getUint32(4,true);
-  const verts=new Float32Array(buf,8,nv*3);
-  const faces=new Uint32Array(buf,8+nv*12,nf*3);
+async function loadMesh(n){
+  const [buf,meta]=await Promise.all([fetch(D+n+'.bin').then(r=>r.arrayBuffer()),
+                                      fetch(D+n+'.json').then(r=>r.json())]);
+  const dv=new DataView(buf),nv=dv.getUint32(0,true),nf=dv.getUint32(4,true);
   const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.BufferAttribute(verts.slice(),3));
-  g.setIndex(new THREE.BufferAttribute(faces.slice(),1));
-  g.computeVertexNormals();
-  return {g,meta};
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(buf,8,nv*3).slice(),3));
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf,8+nv*12,nf*3).slice(),1));
+  g.computeVertexNormals(); return {g,meta};
 }
-
-const layers={}, group=new THREE.Group(); scene.add(group);
-function addLayer(key,label,mesh,opacity,tag,visible){
-  mesh.visible=visible; group.add(mesh); layers[key]={mesh,label,tag};
+const layers={},group=new THREE.Group(); scene.add(group);
+function addLayer(key,label,mesh,vis){
+  mesh.visible=vis; group.add(mesh); layers[key]={mesh,label};
   const c=mesh.material.color;
   const el=document.createElement('label');
-  el.innerHTML=`<input type="checkbox" ${visible?'checked':''}>
-    <span class="sw" style="background:#${c.getHexString()}"></span><span>${label}</span>`;
+  el.innerHTML=`<input type="checkbox" ${vis?'checked':''}><span class="sw" style="background:#${c.getHexString()}"></span><span>${label}</span>`;
   el.querySelector('input').onchange=e=>mesh.visible=e.target.checked;
   document.getElementById('layers').appendChild(el);
 }
-
 const man=await fetch(D+'manifest.json').then(r=>r.json());
 
-// --- 网格层 ---
-for(const [name,label,op,vis] of [
-   ['right_lung','右肺（CT 分割）',0.10,true],
-   ['rb3_territory','RB3 供应区（Voronoi 近似）',0.26,true],
-   ['ct_airway','CT 实测气道腔',0.95,true]]){
-  const {g,meta}=await loadMesh(name);
-  const m=new THREE.MeshStandardMaterial({
-    color:new THREE.Color(...meta.color),transparent:op<1,opacity:op,
-    roughness:.65,metalness:.05,side:THREE.DoubleSide,depthWrite:op>0.5});
-  addLayer(name,label,new THREE.Mesh(g,m),op,meta.note,vis);
+for(const [n,label,op,vis] of [
+  ['right_lung','右肺（CT 分割）',0.07,true],
+  ['terr_B1','B1 尖段供应区',0.20,true],
+  ['terr_B2','B2 后段供应区',0.20,true],
+  ['terr_B3','B3 前段供应区',0.20,true],
+  ['ct_airway','CT 实测气道腔',0.95,true],
+  ['vessel_artery','肺动脉候选',0.80,true],
+  ['vessel_vein','肺静脉候选',0.80,true]]){
+  const {g,meta}=await loadMesh(n);
+  const m=new THREE.MeshStandardMaterial({color:new THREE.Color(...meta.color),
+    transparent:op<1,opacity:op,roughness:.62,metalness:.05,
+    side:THREE.DoubleSide,depthWrite:op>0.5});
+  addLayer(n,label,new THREE.Mesh(g,m),vis);
 }
-
-// --- 生成树 ---
-const tb=await fetch(D+'generated_tree.bin').then(r=>r.arrayBuffer());
-const tm=await fetch(D+'generated_tree.json').then(r=>r.json());
+// 右上叶全深度气道树
+const tb=await fetch(D+'rul_tree.bin').then(r=>r.arrayBuffer());
+const tm=await fetch(D+'rul_tree.json').then(r=>r.json());
 const nB=new DataView(tb).getUint32(0,true);
-const segf=new Float32Array(tb,8,nB*6);
-const attf=new Float32Array(tb,8+nB*24,nB*3);
-const pos=new Float32Array(nB*6), col=new Float32Array(nB*6);
-let dmax=0; for(let i=0;i<nB;i++) dmax=Math.max(dmax,attf[i*3]);
-for(let i=0;i<nB;i++){
-  for(let k=0;k<6;k++) pos[i*6+k]=segf[i*6+k];
-  const t=Math.pow(attf[i*3]/dmax,0.5);
-  const c=new THREE.Color().setHSL(0.09+0.07*t,0.75,0.35+0.3*t);
-  for(let k=0;k<2;k++){col[i*6+k*3]=c.r;col[i*6+k*3+1]=c.g;col[i*6+k*3+2]=c.b;}
+const segf=new Float32Array(tb,8,nB*6), attf=new Float32Array(tb,8+nB*24,nB*4);
+const SEGC=[null,new THREE.Color(0xf0b84c),new THREE.Color(0x74cc8c),new THREE.Color(0x4a90d9)];
+function buildTree(isTB){
+  const idx=[]; for(let i=0;i<nB;i++) if((attf[i*4+3]>0.5)===isTB) idx.push(i);
+  const pos=new Float32Array(idx.length*6), col=new Float32Array(idx.length*6);
+  idx.forEach((i,j)=>{
+    for(let k=0;k<6;k++) pos[j*6+k]=segf[i*6+k];
+    const c=SEGC[attf[i*4+2]]||new THREE.Color(0xcccccc);
+    const t=isTB?0.55:Math.min(attf[i*4]/5,1)*0.5+0.5;
+    for(let k=0;k<2;k++){col[j*6+k*3]=c.r*t;col[j*6+k*3+1]=c.g*t;col[j*6+k*3+2]=c.b*t;}
+  });
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  return new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,
+    transparent:isTB,opacity:isTB?0.45:1}));
 }
-const tg=new THREE.BufferGeometry();
-tg.setAttribute('position',new THREE.BufferAttribute(pos,3));
-tg.setAttribute('color',new THREE.BufferAttribute(col,3));
-const treeObj=new THREE.LineSegments(tg,new THREE.LineBasicMaterial({vertexColors:true}));
-addLayer('tree','生成气道树（段支气管→小叶支气管）',treeObj,1,'',true);
+addLayer('tree_cond',`传导气道树（段→小叶支气管，${tm.n_conducting} 条）`,buildTree(false),true);
+addLayer('tree_tb',`终末细支气管（${tm.n_terminal_bronchioles} 条）`,buildTree(true),false);
 
-// --- 小叶种子 ---
-const sb=await fetch(D+'lobule_seeds.bin').then(r=>r.arrayBuffer());
-const sp=new Float32Array(sb);
-const sg=new THREE.BufferGeometry();
-sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
-const seedObj=new THREE.Points(sg,new THREE.PointsMaterial({color:0x7bc96f,size:2.2}));
-addLayer('seeds','次级肺小叶中心',seedObj,1,'',false);
-
-// --- 居中 ---
 const box=new THREE.Box3().setFromObject(group);
-const ctr=box.getCenter(new THREE.Vector3()), size=box.getSize(new THREE.Vector3());
+const ctr=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
 group.position.sub(ctr);
 const R=Math.max(size.x,size.y,size.z);
-function reset(){cam.position.set(R*1.1,R*0.45,R*1.2);ctl.target.set(0,0,0);ctl.update();}
+function reset(){cam.position.set(R*1.1,R*.4,R*1.2);ctl.target.set(0,0,0);ctl.update();}
 reset(); document.getElementById('bReset').onclick=reset;
 
-// --- 气流粒子 ---
-const NP=900;
-const pg=new THREE.BufferGeometry();
+// 气流粒子
+const NP=1200,pg=new THREE.BufferGeometry();
 pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(NP*3),3));
-const parts=new THREE.Points(pg,new THREE.PointsMaterial({color:0x8fd4ff,size:2.6,transparent:true,opacity:.9}));
+const parts=new THREE.Points(pg,new THREE.PointsMaterial({color:0x8fd4ff,size:2.4,transparent:true,opacity:.85}));
 parts.visible=false; group.add(parts);
-const pState=[];
-for(let i=0;i<NP;i++) pState.push({b:Math.floor(Math.random()*nB),t:Math.random(),v:0});
-// 按所供小叶数加权挑分支: 流量大的分支粒子多
-const w=[]; let wsum=0;
-for(let i=0;i<nB;i++){ wsum+=attf[i*3+2]; w.push(wsum); }
-function pickBranch(){const r=Math.random()*wsum; let lo=0,hi=nB-1;
-  while(lo<hi){const m=(lo+hi)>>1; if(w[m]<r)lo=m+1; else hi=m;} return lo;}
-
-let breath=false, flow=false, clock=new THREE.Clock(), phase=0;
-const RR=13, VT=500, TLC=man.lung_ml, RB3=man.rb3_ml;
+const cond=[]; for(let i=0;i<nB;i++) if(attf[i*4+3]<0.5) cond.push(i);
+const pS=[]; for(let i=0;i<NP;i++) pS.push({b:cond[Math.floor(Math.random()*cond.length)],t:Math.random()});
+let breath=false,flow=false,phase=0; const clock=new THREE.Clock();
+const RR=13,VT=500,TLC=man.lung_ml,RUL=man.rul_ml;
 document.getElementById('bBreath').onclick=e=>{breath=!breath;e.target.classList.toggle('on',breath);};
 document.getElementById('bFlow').onclick=e=>{flow=!flow;parts.visible=flow;e.target.classList.toggle('on',flow);};
-
 const dyn=document.getElementById('dyn');
-function animate(){
-  requestAnimationFrame(animate);
-  const dt=clock.getDelta();
-  if(breath){
-    phase+=dt*RR/60*2*Math.PI;
-    // 潮气量按体积占比分到 RB3, 线性尺度 = 体积比的立方根
-    const dV=(VT*RB3/TLC)*0.5*(1-Math.cos(phase));
-    const s=Math.cbrt((RB3+dV)/RB3);
-    for(const k of ['rb3_territory','right_lung','tree','seeds'])
-      if(layers[k]) layers[k].mesh.scale.setScalar(s);
-    dyn.textContent=`潮气量 ${VT} mL · 呼吸 ${RR}/min · RB3 分得 ${(VT*RB3/TLC).toFixed(1)} mL（按体积占比，均匀通气假设）`;
-  }
-  if(flow){
-    const a=pg.attributes.position.array;
-    for(let i=0;i<NP;i++){
-      const p=pState[i]; p.t+=dt*0.55;
-      if(p.t>1){p.t=0;p.b=pickBranch();}
-      const o=p.b*6, u=p.t;
-      a[i*3]  =segf[o]  +(segf[o+3]-segf[o])*u;
-      a[i*3+1]=segf[o+1]+(segf[o+4]-segf[o+1])*u;
-      a[i*3+2]=segf[o+2]+(segf[o+5]-segf[o+2])*u;
-    }
-    pg.attributes.position.needsUpdate=true;
-  }
-  ctl.update(); ren.render(scene,cam);
-}
-animate();
+function anim(){requestAnimationFrame(anim); const dt=clock.getDelta();
+ if(breath){phase+=dt*RR/60*2*Math.PI;
+  const dV=(VT*RUL/TLC)*0.5*(1-Math.cos(phase)), s=Math.cbrt((RUL+dV)/RUL);
+  ['terr_B1','terr_B2','terr_B3','right_lung','tree_cond','tree_tb','vessel_artery','vessel_vein']
+    .forEach(k=>{if(layers[k])layers[k].mesh.scale.setScalar(s);});
+  dyn.textContent=`潮气量 ${VT} mL · 呼吸 ${RR}/min · 右上叶分得 ${(VT*RUL/TLC).toFixed(0)} mL（按体积占比，均匀通气假设）`;}
+ if(flow){const a=pg.attributes.position.array;
+  for(let i=0;i<NP;i++){const p=pS[i]; p.t+=dt*0.5;
+   if(p.t>1){p.t=0;p.b=cond[Math.floor(Math.random()*cond.length)];}
+   const o=p.b*6,u=p.t;
+   a[i*3]=segf[o]+(segf[o+3]-segf[o])*u; a[i*3+1]=segf[o+1]+(segf[o+4]-segf[o+1])*u;
+   a[i*3+2]=segf[o+2]+(segf[o+5]-segf[o+2])*u;}
+  pg.attributes.position.needsUpdate=true;}
+ ctl.update(); ren.render(scene,cam);}
+anim();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);});
 
-// --- 面板内容 ---
-const prov=[
- ['t-ct','CT 实测','右肺、气道腔、B3 段支气管位置与走向 — LUNA16 / LIDC-IDRI（CC BY 4.0），层厚 1.0 mm'],
- ['t-gen','本项目生成','段支气管以下的气道树 — 体积填充分支算法；不对称参数标定自 Horsfield 实测'],
- ['t-lit','文献实测/常数','分支直径与长度（Horsfield & Cumming 1968）；腺泡几何（Haefeli-Bleuer & Weibel 1988，人右上叶）；呼吸与循环常数'],
- ['t-apx','近似，非实测','RB3 供应区边界由气道 Voronoi 得到，<b>不是实测叶裂</b>'],
-];
-document.getElementById('prov').innerHTML=prov.map(p=>
- `<tr><td style="width:88px"><span class="tag ${p[0]}">${p[1]}</span></td><td>${p[2]}</td></tr>`).join('');
+// ---- 面板 ----
+const T=man.territories,S=man.tree.summary,V=man.vessel,SL=man.slice;
+document.getElementById('scale').innerHTML=[
+ ['右上叶体积',`${man.rul_ml.toFixed(0)} mL`,`右肺 ${(man.rul_ml/man.right_ml*100).toFixed(1)}%`],
+ ['B1 / B2 / B3',`${T.B1.toFixed(0)} / ${T.B2.toFixed(0)} / ${T.B3.toFixed(0)} mL`,''],
+ ['小叶支气管',`${S.B1.n_lobular+S.B2.n_lobular+S.B3.n_lobular} 条`,'Horsfield 推算 800'],
+ ['终末细支气管',`${man.tree.n_tb} 条`,'推算 7875（−3.6%）'],
+ ['腺泡（每终末细支气管一个）',`${man.tree.n_tb} 个`,'按体积估算 6877'],
+ ['CT 实测气道腔',`${man.airway_ml.toFixed(1)} mL`,`阈值 ${man.airway_threshold} HU`],
+ ['肺血管',`${V.total.toFixed(1)} mL`,`动脉 ${V.artery.toFixed(0)} / 静脉 ${V.vein.toFixed(0)} mL`],
+].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n dim">${r[2]}</td></tr>`).join('');
 
-const rep=man.repeats||[];
-function ms(k){const v=rep.map(r=>r[k]);const m=v.reduce((a,b)=>a+b,0)/v.length;
- const s=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length-1));return [m,s];}
-const checks=[
- ['小叶支气管条数','nterm',(2843*man.rb3_ml/man.lung_ml).toFixed(0),'Horsfield 2843 × 体积占比'],
- ['相邻 order 分支数比 Rb','Rb','1.38','Horsfield 1968'],
- ['段支气管→小叶支气管 分级数','div','≈10.6','14.6 减隆嵴→段约 4 级'],
- ['树干直径 mm','stem_d',man.rb3_ml?'3.3':'—','CT 实测 B3'],
- ['>2mm 占子树阻力 %','big','≈80','Macklem & Mead 1967（全肺）'],
- ['折算全肺气道阻力','Rlung','1.0–2.0','文献（本子树两头缺）'],
-];
-document.getElementById('chk').innerHTML=checks.map(c=>{
- const [m,s]=ms(c[1]);
- return `<tr><td>${c[0]}<br><span style="color:#5d6b80;font-size:11px">${c[3]}</span></td>
-   <td class="n">${m.toFixed(2)}<br><span style="color:#5d6b80">± ${s.toFixed(2)}</span></td>
-   <td class="n">${c[2]}</td></tr>`;}).join('');
+document.getElementById('prov').innerHTML=[
+ ['t-ct','CT 实测','右肺、气道腔、B1/B2/B3 段支气管位置与走向、血管 — LUNA16 / LIDC-IDRI（CC BY 4.0），层厚 1.0 mm'],
+ ['t-gen','本项目生成','段支气管以下的气道树（体积填充分支算法）；终末细支气管；腺泡导管树；肺泡镶嵌'],
+ ['t-lit','文献实测/常数','分支直径与长度 Horsfield 1968；腺泡几何 Haefeli-Bleuer & Weibel 1988（人右上叶）；肺泡体积 Ochs 2004；组织学 Mescher'],
+ ['t-apx','近似，非实测','供应区边界为气道 Voronoi，<b>不是实测叶裂</b>；动静脉分离为启发式'],
+].map(p=>`<tr><td style="width:86px"><span class="tag ${p[0]}">${p[1]}</span></td><td>${p[2]}</td></tr>`).join('');
+
+document.getElementById('chk').innerHTML=[
+ ['相邻 order 分支数比 Rb','1.35 ± 0.13','1.38','Horsfield 实测','y'],
+ ['小叶支气管条数',`${S.B1.n_lobular+S.B2.n_lobular+S.B3.n_lobular}`,'800','Horsfield × 体积占比','y'],
+ ['终末细支气管条数',`${man.tree.n_tb}`,'7875','同上','y'],
+ ['Lm（仅肺泡区）',`${SL.Lm_alveolar_um.toFixed(0)} µm`,`${SL.Lm_expected_um.toFixed(0)} µm`,'4V/S，V=4.2e6 µm³（Ochs 2004），截角八面体','y'],
+ ['肺泡区组织占比',`${(SL.tissue_measured*100).toFixed(1)}%`,`${(SL.tissue_expected*100).toFixed(1)}%`,'(S/V)·t/2，t=8 µm','y'],
+ ['肺泡切面轮廓直径',`${SL.median_diam_um.toFixed(0)} µm`,'157 µm','(π/4)·200 µm；<b>由构造决定</b>','n'],
+ ['单位面积肺泡数',`${SL.per_mm2.toFixed(1)} /mm²`,'~25 /mm²','<b>由构造决定</b>','n'],
+ ['肺泡管面积占比',`${(SL.lumen_frac*100).toFixed(1)}%`,'15–51%','Haefeli-Bleuer 内外径比','y'],
+].map(c=>`<tr><td>${c[0]}<br><span class="dim" style="font-size:11px">${c[3]}</span></td>
+  <td class="n">${c[1]}</td><td class="n ${c[4]==='y'?'':'dim'}">${c[2]}</td></tr>`).join('');
+
+document.getElementById('fixes').innerHTML=`
+<div class="fix"><b>Lm 参考值错误（已更正）。</b>曾引用「人正常肺 Lm 200–250 µm」，<b>无可追溯来源</b>。由 Ochs 2004 的平均肺泡体积 4.2×10⁶ µm³ 推导（截角八面体，Lm=4V/S）得期望 <b>121 µm</b>。且曾用「全部气腔」的 Lm 去比肺泡区参考值，混入了占 29% 面积的肺泡管长弦。分离后肺泡区 Lm = 108 µm，残差 −11% 可由抖动立方 Voronoi 胞比截角八面体多约 19% 表面积完全解释（实测 S/V 39.3 vs 32.9 mm⁻¹，据此预测 Lm 102 µm）。</div>
+<div class="fix"><b>基于该错误的结构诊断已撤回。</b>曾据「两项指标同向偏离」推断肺泡应为开口囊而非闭合多面体，并据此重建。实为两项指标共用同一错误基准造成的<b>虚假一致性</b>，重建已取消。</div>
+<div class="fix"><b>被假象验证的预测（已废弃）。</b>套筒式布点使 Lm 如预测升至 255 µm，但肺泡轮廓直径同时由 159 掉至 123 µm、密度由 29.9 掉至 14.3 /mm²——改善来自套筒间空腔。已退回均匀堆积。</div>
+<div class="fix"><b>立体学关系（已更正）。</b>曾把教材的三维肺泡直径 200 µm 直接与切片轮廓比较。随机平面切直径 D 的球，平均轮廓直径 = (π/4)D = 157 µm。实测 159 µm。</div>`;
 
 document.getElementById('dev').innerHTML=`
-<div class="warn"><b>右上叶体积偏大。</b>B1+B2+B3 合计 ${man.rul_ml.toFixed(0)} mL，占全肺 ${(man.rul_ml/man.lung_ml*100).toFixed(1)}%，而文献约 20%。气道 Voronoi 的边界不是叶裂，上叶分支的领地向下越过斜裂。叶级边界不可靠，RB3 的 ${man.rb3_ml.toFixed(0)} mL 需带此不确定性看待。</div>
-<div class="warn"><b>气道阻力只是部分值。</b>本子树上游缺上气道、气管、主支气管与叶支气管，下游缺小叶内气道；仅上气道即占总阻力约一半。该值不构成与文献的吻合或偏离结论。</div>
-<div class="warn"><b>CT 直径系统性偏低。</b>CT 实测气管 12.1 mm，文献 15–20 mm。段支气管直径的比对需计入这一偏差。</div>
-<div class="warn"><b>生成器是随机的。</b>单次实现的 Rb 在 1.17–1.41 间波动，故全部指标以 10 次重复的均值 ± 标准差报告，不取单次结果。</div>`;
-
+<div class="warn"><b>叶级边界不可靠。</b>右上叶 ${man.rul_ml.toFixed(0)} mL = 右肺 ${(man.rul_ml/man.right_ml*100).toFixed(1)}%，而教材「每肺段占一侧肺 10–12%」要求三段为 30–36%。B3 单段 11.8% 落在区间内，叶级不行。叶裂检测已尝试并<b>失败</b>（Hessian 片状滤波得 6030 碎片，最大 55 体素）。</div>
+<div class="warn"><b>动静脉分离有偏倚。</b>动脉 ${V.artery.toFixed(0)} mL（68.8%）/ 静脉 ${V.vein.toFixed(0)} mL（27.2%），解剖上应大致相当。近肺门大静脉紧贴主支气管被误判。判据：${V.criterion}</div>
+<div class="warn"><b>气道阻力只是部分值。</b>子树上游缺上气道、气管、主支气管，下游缺小叶内气道；仅上气道即占总阻力约一半。</div>
+<div class="warn"><b>CT 直径系统性偏低约 25%。</b>CT 实测气管 12.1 mm，文献 15–20 mm。生成树干直径仍大于修正后的 CT 段支气管值，未解释。</div>`;
 document.getElementById('load').remove();
 </script></body></html>

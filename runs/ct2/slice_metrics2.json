@@ -1,0 +1,10 @@
+{
+ "Lm_um": 175.0940244707316,
+ "air_fraction": 0.88890004,
+ "lumen_fraction": 0.29134756,
+ "alveoli_per_mm2": 29.92,
+ "profile_diam_um": 159.03342515527757,
+ "inferred_3d_diam_um": 202.48764584237918,
+ "n_profiles": 2992,
+ "n_chords": 39394
+}

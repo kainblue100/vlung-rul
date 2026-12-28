@@ -1,0 +1,34 @@
+{
+ "n": 9100,
+ "n_conducting": 1507,
+ "n_terminal_bronchioles": 7593,
+ "summary": {
+  "B1": {
+   "volume_ml": 528.4362243652344,
+   "n_branches": 623,
+   "n_lobular": 312,
+   "stem_d": 4.847232988765896,
+   "stem_order": 18,
+   "ct_seg_d": 2.96875
+  },
+  "B2": {
+   "volume_ml": 436.46098632812505,
+   "n_branches": 519,
+   "n_lobular": 260,
+   "stem_d": 4.175049947257446,
+   "stem_order": 17,
+   "ct_seg_d": 2.0992233753204346
+  },
+  "B3": {
+   "volume_ml": 321.0314346313477,
+   "n_branches": 365,
+   "n_lobular": 183,
+   "stem_d": 4.175049947257446,
+   "stem_order": 17,
+   "ct_seg_d": 2.4906563758850098
+  }
+ },
+ "rul_volume_ml": 1285.928645324707,
+ "layout": "[u32 n][u32 0][f32 n*6 seg][f32 n*4 d,order,segcode,is_tb]",
+ "note": "段支气管->小叶支气管为体积填充生成; 终末细支气管按 Horsfield 9.85/小叶支气管"
+}
