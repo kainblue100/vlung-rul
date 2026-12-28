@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>虚拟人右上叶 · 整合模型</title>
+<style>
+:root{--bg:#0d1117;--pan:#161b22;--bd:#30363d;--fg:#e6edf3;--dim:#8b949e;--acc:#58a6ff;--warn:#f0883e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 system-ui,Arial,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;height:100vh;overflow:hidden}
+#view{flex:1;position:relative;min-width:0}#view canvas{display:block}
+#hud{position:absolute;left:14px;top:12px;background:rgba(13,17,23,.78);padding:9px 13px;border-radius:6px;border:1px solid var(--bd);font-size:13px;max-width:460px}
+#lod{color:var(--acc);font-weight:600}#fov{color:var(--warn);font-variant-numeric:tabular-nums}
+#act{color:var(--dim);font-size:11.5px;margin-top:3px}
+#hint{position:absolute;left:14px;bottom:10px;color:var(--dim);font-size:12px}
+#side{width:470px;overflow-y:auto;background:var(--pan);border-left:1px solid var(--bd);padding:18px 20px 60px}
+h1{font-size:19px;margin:0 0 2px}h2{font-size:13px;color:var(--acc);margin:22px 0 8px;border-bottom:1px solid var(--bd);padding-bottom:5px}
+.sub{color:var(--dim);font-size:12px;margin-bottom:12px}
+.warn{background:#2d1e10;border-left:3px solid var(--warn);padding:10px 12px;font-size:12.5px;margin:12px 0;border-radius:3px}
+.warn b{color:var(--warn)}
+label{display:block;margin:9px 0 3px;font-size:12.5px;color:var(--dim)}
+input[type=range]{width:100%}
+.lay{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:12.5px;cursor:pointer}
+.lay input{margin:0}
+.dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
+.lay .nm{flex:1}.lay .ev{font-size:10.5px;color:var(--dim)}
+.lay.off{opacity:.38}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+td{padding:5px 3px;border-bottom:1px solid #21262d;vertical-align:top}
+td.n{color:var(--dim);font-size:11.5px}
+.bar{display:flex;height:9px;border-radius:5px;overflow:hidden;margin:8px 0 4px}
+.bar div{height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--dim);margin-bottom:6px}
+.leg span{display:flex;align-items:center;gap:4px}
+button{background:#21262d;color:var(--fg);border:1px solid var(--bd);border-radius:5px;padding:6px 11px;cursor:pointer;font-size:12.5px}
+button:hover{background:#30363d}button.on{background:#1f6feb;border-color:#1f6feb}
+.btnrow{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+.src{color:#6e7681;font-size:11px;font-style:italic}
+.iss{color:#d98b6a;font-size:11.5px;margin-top:2px}
+</style></head><body>
+<div id="view">
+ <div id="hud"><span id="lod">器官</span> · 视野 <span id="fov">—</span><div id="act"></div></div>
+ <div id="hint">左键旋转 · 滚轮缩放（跨尺度自动切换表示）· 右键平移</div>
+</div>
+<div id="side">
+ <h1>虚拟人右上叶 · 整合模型</h1>
+ <div class="sub">器官 → 段 → 小叶 → 腺泡 → 肺泡 → 细胞，一个坐标系</div>
+ <div class="warn"><b>整合不等于同质。</b>下面每一层的证据等级不同——从本例 CT 实测，
+ 到文献回归式，到模拟输出，到其他患者的数据，到纯构造的几何。
+ <b>把它们画在同一个三维空间里，不会让弱的变强。</b>图层前的色点就是等级。</div>
+
+ <h2>尺度</h2>
+ <label>视野 <span id="fovl" style="color:var(--acc)">190 mm</span></label>
+ <input type="range" id="scale" min="0" max="1000" value="0"/>
+ <div class="btnrow">
+  <button data-go="400">器官</button><button data-go="60">段</button>
+  <button data-go="12">小叶</button><button data-go="2.2">腺泡</button><button data-go="0.9">细胞</button>
+ </div>
+
+ <h2>图层</h2>
+ <div class="leg" id="leg"></div>
+ <div id="layers"></div>
+
+ <h2>病程</h2>
+ <label>第 <span id="dl" style="color:var(--acc)">0</span> 天</label>
+ <input type="range" id="day" min="0" max="8" value="0" step="1"/>
+ <div id="stg" class="src"></div>
+
+ <h2>当前可见层的证据</h2>
+ <table id="prov"></table>
+
+ <h2>全模型证据构成</h2>
+ <div class="bar" id="bar"></div>
+ <div id="cnts" class="src"></div>
+ <div id="princ" class="iss" style="margin-top:8px"></div>
+
+ <h2>未解决</h2>
+ <table id="open"></table>
+</div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
+<script type="module" src="./model.js?v=1"></script>
+</body></html>
