@@ -8,6 +8,8 @@ const scene=new THREE.Scene(); scene.background=new THREE.Color(0x07090d);
 const cam=new THREE.PerspectiveCamera(45,1,0.1,4000);
 const ren=new THREE.WebGLRenderer({antialias:false});
 ren.setPixelRatio(Math.min(devicePixelRatio,1.75)); view.appendChild(ren.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,1.05));
+const _dl=new THREE.DirectionalLight(0xffffff,.75); _dl.position.set(1,1.3,.8); scene.add(_dl);
 const ctl=new OrbitControls(cam,ren.domElement); ctl.enableDamping=true; ctl.dampingFactor=.08;
 function resize(){const w=view.clientWidth,h=view.clientHeight;cam.aspect=w/h;cam.updateProjectionMatrix();ren.setSize(w,h);}
 addEventListener('resize',resize);
@@ -116,6 +118,81 @@ function tex(url){ return new Promise(res=>{
   new THREE.TextureLoader().load(url,t=>{t.minFilter=t.magFilter=THREE.LinearFilter;
     t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping; t.generateMipmaps=false; res(t);});});}
 
+
+// ---------- 细胞尺度: 真实几何 (体渲染无法分辨 18um 的细胞) ----------
+const PATCH_MM=1.5, ALV_MM=0.325, CELL_MM=0.018;
+let genCanvas=[], patch=null, patchDay=-1, patchCtr=new THREE.Vector3(1e9,0,0);
+function toCanvas(img){
+  const c=document.createElement('canvas'); c.width=img.width; c.height=img.height;
+  const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(img,0,0);
+  return g.getImageData(0,0,c.width,c.height);
+}
+function sampleGen(idata,V,lv){           // lv in 0..1
+  if(lv.x<0||lv.x>1||lv.y<0||lv.y>1||lv.z<0||lv.z>1) return null;
+  const N=V.grid, z=Math.min(N-1,Math.max(0,Math.round(lv.z*(N-1))));
+  const c=z%V.cols, r=Math.floor(z/V.cols);
+  const px=Math.min(N-1,Math.max(0,Math.round(lv.x*(N-1))));
+  const py=Math.min(N-1,Math.max(0,Math.round(lv.y*(N-1))));
+  const X=c*N+px, Y=r*N+py, i=(Y*idata.width+X)*4;
+  return {lep:idata.data[i]/255, inv:idata.data[i+1]/255, clone:idata.data[i+2]/40};
+}
+function h1(n){ n=Math.sin(n)*43758.5453; return n-Math.floor(n); }
+function buildPatch(center,dayIdx){
+  if(patch){ scene.remove(patch); patch.traverse(o=>{o.geometry&&o.geometry.dispose();}); }
+  patch=new THREE.Group();
+  const V=GEN.volumes, bs=mat.uniforms.boxSize.value, lm=mat.uniforms.lesionMin.value, ls=mat.uniforms.lesionSize.value;
+  const idata=genCanvas[dayIdx];
+  const k=Math.ceil(PATCH_MM/ALV_MM);
+  const alvGeo=new THREE.SphereGeometry(ALV_MM*0.46,14,10);
+  const alvMat=new THREE.MeshStandardMaterial({color:0x8d98a8,roughness:.95,metalness:0,
+     transparent:true,opacity:.17,depthWrite:false,side:THREE.DoubleSide});
+  const alv=new THREE.InstancedMesh(alvGeo,alvMat,k*k*k);
+  const cellGeo=new THREE.SphereGeometry(CELL_MM*0.5,10,8);
+  const MAXC=26000;
+  const cells=new THREE.InstancedMesh(cellGeo,
+     new THREE.MeshStandardMaterial({roughness:.45,metalness:0}),MAXC);
+  cells.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(MAXC*3),3);
+  const d=new THREE.Object3D(), col=new THREE.Color();
+  let ai=0,ci=0, cnt={normal:0,lepidic:0,invasive:0,immune:0};
+  for(let a=0;a<k;a++)for(let b=0;b<k;b++)for(let c2=0;c2<k;c2++){
+    const base=new THREE.Vector3((a-k/2+.5)*ALV_MM,(b-k/2+.5)*ALV_MM,(c2-k/2+.5)*ALV_MM);
+    const jit=new THREE.Vector3(h1(a*12.9+b*78.2+c2*37.7)-.5,h1(a*39.3+b*11.1+c2*83.1)-.5,h1(a*93.9+b*27.4+c2*59.6)-.5)
+              .multiplyScalar(ALV_MM*0.34);
+    const q=base.clone().add(jit);                       // patch 局部
+    const w=q.clone().add(center);                       // mesh 局部
+    const lv=new THREE.Vector3((w.x-lm.x)/ls.x,(w.y-lm.y)/ls.y,(w.z-lm.z)/ls.z);
+    const g=sampleGen(idata,V,lv)||{lep:0,inv:0,clone:0};
+    d.position.copy(q); d.updateMatrix(); alv.setMatrixAt(ai++,d.matrix);
+    // 细胞沿肺泡壁铺放
+    const n=18+Math.floor(14*(g.lep+g.inv));
+    for(let m=0;m<n&&ci<MAXC;m++){
+      const u=h1(ai*7.3+m*3.1), v=h1(ai*2.7+m*9.7);
+      const th=Math.acos(2*u-1), ph=2*Math.PI*v, R=ALV_MM*0.46;
+      d.position.set(q.x+R*Math.sin(th)*Math.cos(ph), q.y+R*Math.sin(th)*Math.sin(ph), q.z+R*Math.cos(th));
+      d.updateMatrix(); cells.setMatrixAt(ci,d.matrix);
+      const r=h1(ai*5.1+m*1.7);
+      let kind;
+      if(r<g.inv*1.1){ kind = (h1(ai*1.3+m*4.9)<0.22)?'immune':'invasive'; }
+      else if(r<g.inv*1.1+g.lep*0.9){ kind='lepidic'; }
+      else kind='normal';
+      if(kind==='invasive') col.setHex(0xe05c5c);
+      else if(kind==='immune') col.setHex(0x4fd98a);
+      else if(kind==='lepidic') col.setHex(0xd9c48a);
+      else col.setHex(0x7f93ab);
+      cells.setColorAt(ci,col); cnt[kind]++; ci++;
+    }
+  }
+  alv.count=ai; cells.count=ci;
+  alv.instanceMatrix.needsUpdate=true; cells.instanceMatrix.needsUpdate=true;
+  if(cells.instanceColor) cells.instanceColor.needsUpdate=true;
+  patch.add(alv); patch.add(cells);
+  patch.position.copy(center); mesh.add(patch);
+  patchCtr.copy(center); patchDay=dayIdx;
+  $('cellinfo').innerHTML=`视野 ${PATCH_MM} mm · 肺泡 ${ai} 个（直径 ${ALV_MM*1000} µm）· 细胞 ${ci.toLocaleString()} 个（直径 ${CELL_MM*1000} µm）<br>
+    正常上皮 ${cnt.normal.toLocaleString()} · 贴壁肿瘤 ${cnt.lepidic.toLocaleString()} ·
+    浸润肿瘤 ${cnt.invasive.toLocaleString()} · 免疫 ${cnt.immune.toLocaleString()}`;
+}
+
 let mat;
 (async()=>{
   resize();
@@ -124,6 +201,7 @@ let mat;
   days=GEN.volumes.days;
   texOrg=await tex('./data/organ_volume.png');
   texGen=await Promise.all(days.map(d=>tex(`./data/genesis_${d}.png`)));
+  genCanvas=texGen.map(t=>toCanvas(t.image));
   const bs=new THREE.Vector3(...ORG.bbox_size_mm);
   const bmin=new THREE.Vector3(...ORG.bbox_min_mm);
   const V=GEN.volumes, ctrArr=V.center_mm;
@@ -163,8 +241,18 @@ let mat;
     <tr><td class="n" colspan="2">${GEN.honesty}</td></tr>`;
   setDay(0);
   $('day').addEventListener('input',e=>setDay(+e.target.value));
-  $('zoomin').onclick=()=>{const d=bs.length()*0.045;
-    cam.position.copy(ctl.target).add(new THREE.Vector3(d,d*0.4,d));};
+  const lesionCtr=lesMin.clone().add(lesSize.clone().multiplyScalar(0.5));
+  function uvwToLocal(u){ return new THREE.Vector3(lesMin.x+u[0]*lesSize.x, lesMin.y+u[1]*lesSize.y, lesMin.z+u[2]*lesSize.z); }
+  function focusOn(which){
+    const h=GEN.stages[+$('day').value];
+    const u = which==='inv' ? h.invasive_focus_uvw : h.lepidic_uvw;
+    const tgt = u ? uvwToLocal(u) : lesionCtr.clone();
+    const d=bs.length()*0.016;
+    ctl.target.copy(tgt); cam.position.copy(tgt).add(new THREE.Vector3(d,d*0.4,d));
+    if(which==='inv'&&!u) $('cellinfo').textContent='该时间点尚无浸润灶，已对准贴壁区。';
+  }
+  $('zoomin').onclick=()=>focusOn('lep');
+  $('zoominv').onclick=()=>focusOn('inv');
   $('zoomout').onclick=()=>{cam.position.set(R*1.25,R*0.35,R*1.1);ctl.target.set(0,0,0);};
   let playing=false,acc=0;
   $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'⏸ 暂停':'▶ 播放病程';$('play').classList.toggle('on',playing);};
@@ -186,9 +274,19 @@ let mat;
     mat.uniforms.camLocal.value.copy(cam.position).applyMatrix4(inv);
     const dist=cam.position.distanceTo(ctl.target);
     const cells=dist<bs.length()*0.12;
-    mat.uniforms.cellMode.value=cells?1:0;
+    mat.uniforms.cellMode.value=0;                       // 体渲染不再负责细胞
+    mesh.material.opacity=1;
+    if(cells){
+      const di=+$('day').value;
+      if(di!==patchDay||ctl.target.distanceTo(patchCtr)>PATCH_MM*0.35) buildPatch(ctl.target.clone(),di);
+      if(patch) patch.visible=true;
+      mat.uniforms.tumorOn.value=0.0;                    // 近处让几何说话, 体渲染退到背景
+    } else {
+      if(patch) patch.visible=false;
+      mat.uniforms.tumorOn.value=1.0;
+    }
     $('scale').textContent=cells
-      ? `细胞尺度 · 视野约 ${(dist*0.8).toFixed(1)} mm · 肺泡直径 325 µm（程序化生成）`
+      ? `细胞尺度 · 实例化几何 · 肺泡 325 µm · 细胞 18 µm（程序化生成）`
       : `器官尺度 · 视野约 ${(dist*0.8).toFixed(0)} mm · 拉近到 ${(bs.length()*0.12).toFixed(0)} mm 以内会长出肺泡`;
     ren.render(scene,cam);})(last);
 })();

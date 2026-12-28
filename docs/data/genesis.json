@@ -8,7 +8,13 @@
    "total_diameter_mm": 2.63,
    "n_invasive_foci": 0,
    "lepidic_frac": 1.0,
-   "stage": "AIS 原位腺癌(纯贴壁)"
+   "stage": "AIS 原位腺癌(纯贴壁)",
+   "invasive_focus_uvw": null,
+   "lepidic_uvw": [
+    0.5063,
+    0.5063,
+    0.5063
+   ]
   },
   {
    "day": 400,
@@ -18,7 +24,13 @@
    "total_diameter_mm": 4.8,
    "n_invasive_foci": 0,
    "lepidic_frac": 1.0,
-   "stage": "AIS 原位腺癌(纯贴壁)"
+   "stage": "AIS 原位腺癌(纯贴壁)",
+   "invasive_focus_uvw": null,
+   "lepidic_uvw": [
+    0.5062,
+    0.5063,
+    0.5063
+   ]
   },
   {
    "day": 900,
@@ -28,7 +40,13 @@
    "total_diameter_mm": 5.64,
    "n_invasive_foci": 0,
    "lepidic_frac": 1.0,
-   "stage": "AIS 原位腺癌(纯贴壁)"
+   "stage": "AIS 原位腺癌(纯贴壁)",
+   "invasive_focus_uvw": null,
+   "lepidic_uvw": [
+    0.5053,
+    0.5064,
+    0.5059
+   ]
   },
   {
    "day": 1500,
@@ -38,7 +56,13 @@
    "total_diameter_mm": 6.5,
    "n_invasive_foci": 0,
    "lepidic_frac": 1.0,
-   "stage": "AIS 原位腺癌(纯贴壁)"
+   "stage": "AIS 原位腺癌(纯贴壁)",
+   "invasive_focus_uvw": null,
+   "lepidic_uvw": [
+    0.5038,
+    0.5062,
+    0.505
+   ]
   },
   {
    "day": 2200,
@@ -48,7 +72,13 @@
    "total_diameter_mm": 7.97,
    "n_invasive_foci": 0,
    "lepidic_frac": 1.0,
-   "stage": "AIS 原位腺癌(纯贴壁)"
+   "stage": "AIS 原位腺癌(纯贴壁)",
+   "invasive_focus_uvw": null,
+   "lepidic_uvw": [
+    0.5012,
+    0.506,
+    0.5034
+   ]
   },
   {
    "day": 3000,
@@ -58,7 +88,13 @@
    "total_diameter_mm": 9.53,
    "n_invasive_foci": 0,
    "lepidic_frac": 1.0,
-   "stage": "AIS 原位腺癌(纯贴壁)"
+   "stage": "AIS 原位腺癌(纯贴壁)",
+   "invasive_focus_uvw": null,
+   "lepidic_uvw": [
+    0.4995,
+    0.5054,
+    0.5025
+   ]
   },
   {
    "day": 3800,
@@ -68,7 +104,17 @@
    "total_diameter_mm": 11.38,
    "n_invasive_foci": 1,
    "lepidic_frac": 0.978,
-   "stage": "MIA 微浸润腺癌(浸润灶<=5mm)"
+   "stage": "MIA 微浸润腺癌(浸润灶<=5mm)",
+   "invasive_focus_uvw": [
+    0.519,
+    0.5316,
+    0.3924
+   ],
+   "lepidic_uvw": [
+    0.4979,
+    0.5043,
+    0.5025
+   ]
   },
   {
    "day": 4400,
@@ -78,7 +124,17 @@
    "total_diameter_mm": 12.55,
    "n_invasive_foci": 3,
    "lepidic_frac": 0.939,
-   "stage": "MIA 微浸润腺癌(浸润灶<=5mm)"
+   "stage": "MIA 微浸润腺癌(浸润灶<=5mm)",
+   "invasive_focus_uvw": [
+    0.519,
+    0.5316,
+    0.3924
+   ],
+   "lepidic_uvw": [
+    0.4982,
+    0.5037,
+    0.5021
+   ]
   },
   {
    "day": 5000,
@@ -88,7 +144,17 @@
    "total_diameter_mm": 14.02,
    "n_invasive_foci": 2,
    "lepidic_frac": 0.911,
-   "stage": "贴壁为主型浸润性腺癌"
+   "stage": "贴壁为主型浸润性腺癌",
+   "invasive_focus_uvw": [
+    0.4177,
+    0.4307,
+    0.5377
+   ],
+   "lepidic_uvw": [
+    0.4989,
+    0.5027,
+    0.5019
+   ]
   }
  ],
  "params": {

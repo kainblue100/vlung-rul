@@ -37,14 +37,15 @@ ul{margin:6px 0;padding-left:19px;font-size:12.5px;color:var(--dim)}li{margin:3p
  <h1>腺癌发生 · 整器官细胞场</h1>
  <div class="sub">贴壁生长 → 微浸润 → 浸润性腺癌</div>
  <div class="warn"><b>细胞不是存出来的。</b>该肺叶理论肺泡数约 <b>7144 万</b>，细胞十亿量级，
- 不可能逐个渲染。这里只存一张 96³ 的组织纹理，<b>肺泡与细胞由着色器按位置程序化生成</b>——
+ 不可能逐个渲染。这里只存一张 96³ 的组织纹理，<b>肺泡与细胞按位置程序化生成（近看是实例化几何，远看是体渲染）</b>——
  所以它们的<b>位置是构造的</b>，只有密度与组织类型来自本例 CT 分割。</div>
 
  <h2>时间</h2>
  <label>病程 <span id="dl" style="color:var(--acc)">第 0 天</span></label>
  <input type="range" id="day" min="0" max="8" value="0" step="1"/>
- <div class="btnrow"><button id="play">▶ 播放病程</button><button id="zoomin">推近到细胞</button><button id="zoomout">回到器官</button></div>
+ <div class="btnrow"><button id="play">▶ 播放病程</button><button id="zoomin">推近到贴壁区</button><button id="zoominv">推近到浸润灶</button><button id="zoomout">回到器官</button></div>
 
+ <div id="cellinfo" class="src" style="margin-top:8px"></div>
  <h2>分期轨迹</h2>
  <table id="traj"></table>
  <div class="src" id="crit"></div>
@@ -65,5 +66,5 @@ ul{margin:6px 0;padding-left:19px;font-size:12.5px;color:var(--dim)}li{margin:3p
  </ul>
 </div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
-<script type="module" src="./genesis.js?v=2"></script>
+<script type="module" src="./genesis.js?v=4"></script>
 </body></html>
