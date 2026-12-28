@@ -248,6 +248,9 @@ function tick(dt){
     const V=tumorVolume(d,doseMg,hours,vdt);
     updateMicro(hours/24,Math.cbrt(Math.max(V,1e-4)));
     ctl.target.lerp(tgt,0.1);
+    // 显式保持观察距离, 让整片腺泡入画 (patch 跨度约 radius*0.9)
+    const want=tgt.clone().add(new THREE.Vector3(radius*0.80,radius*0.45,radius*0.80));
+    if(cam.position.distanceTo(tgt)<radius*0.9) cam.position.lerp(want,0.08);
     $('clock').textContent=`药效 T = ${(hours/24).toFixed(2)} 天 · 病灶相对体积 ${(V*100).toFixed(1)}%`;
     $('vol').textContent=`${(V*100).toFixed(1)}%`;
     drawPK(d,doseMg,hours);
