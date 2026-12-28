@@ -145,7 +145,7 @@ function buildPatch(center,dayIdx){
   const k=Math.ceil(PATCH_MM/ALV_MM);
   const alvGeo=new THREE.SphereGeometry(ALV_MM*0.46,14,10);
   const alvMat=new THREE.MeshStandardMaterial({color:0x8d98a8,roughness:.95,metalness:0,
-     transparent:true,opacity:.17,depthWrite:false,side:THREE.DoubleSide});
+     transparent:true,opacity:.11,depthWrite:false,side:THREE.DoubleSide});
   const alv=new THREE.InstancedMesh(alvGeo,alvMat,k*k*k);
   const cellGeo=new THREE.SphereGeometry(CELL_MM*0.5,10,8);
   const MAXC=26000;
@@ -247,7 +247,7 @@ let mat;
     const h=GEN.stages[+$('day').value];
     const u = which==='inv' ? h.invasive_focus_uvw : h.lepidic_uvw;
     const tgt = u ? uvwToLocal(u) : lesionCtr.clone();
-    const d=bs.length()*0.016;
+    const d=bs.length()*0.0065;
     ctl.target.copy(tgt); cam.position.copy(tgt).add(new THREE.Vector3(d,d*0.4,d));
     if(which==='inv'&&!u) $('cellinfo').textContent='该时间点尚无浸润灶，已对准贴壁区。';
   }
@@ -278,10 +278,10 @@ let mat;
     mesh.material.opacity=1;
     if(cells){
       const di=+$('day').value;
-      if(di!==patchDay||ctl.target.distanceTo(patchCtr)>PATCH_MM*0.35) buildPatch(ctl.target.clone(),di);
+      if(di!==patchDay||ctl.target.distanceTo(patchCtr)>PATCH_MM*0.30) buildPatch(ctl.target.clone(),di);
       if(patch) patch.visible=true;
       mat.uniforms.tumorOn.value=0.0;
-      mat.uniforms.fadeVol.value=0.06;                   // 体渲染几乎隐去, 否则糊住细胞
+      mat.uniforms.fadeVol.value=0.02;                   // 体渲染几乎隐去, 否则糊住细胞
     } else {
       if(patch) patch.visible=false;
       mat.uniforms.tumorOn.value=1.0;
