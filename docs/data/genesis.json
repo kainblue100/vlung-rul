@@ -1,0 +1,162 @@
+{
+ "stages": [
+  {
+   "day": 0,
+   "lepidic_mL": 0.0161,
+   "invasive_mL": 0.0,
+   "max_invasive_focus_mm": 0.0,
+   "total_diameter_mm": 2.63,
+   "n_invasive_foci": 0,
+   "lepidic_frac": 1.0,
+   "stage": "AIS 原位腺癌(纯贴壁)"
+  },
+  {
+   "day": 400,
+   "lepidic_mL": 0.0591,
+   "invasive_mL": 0.0,
+   "max_invasive_focus_mm": 0.0,
+   "total_diameter_mm": 4.8,
+   "n_invasive_foci": 0,
+   "lepidic_frac": 1.0,
+   "stage": "AIS 原位腺癌(纯贴壁)"
+  },
+  {
+   "day": 900,
+   "lepidic_mL": 0.0979,
+   "invasive_mL": 0.0,
+   "max_invasive_focus_mm": 0.0,
+   "total_diameter_mm": 5.64,
+   "n_invasive_foci": 0,
+   "lepidic_frac": 1.0,
+   "stage": "AIS 原位腺癌(纯贴壁)"
+  },
+  {
+   "day": 1500,
+   "lepidic_mL": 0.1562,
+   "invasive_mL": 0.0,
+   "max_invasive_focus_mm": 0.0,
+   "total_diameter_mm": 6.5,
+   "n_invasive_foci": 0,
+   "lepidic_frac": 1.0,
+   "stage": "AIS 原位腺癌(纯贴壁)"
+  },
+  {
+   "day": 2200,
+   "lepidic_mL": 0.2587,
+   "invasive_mL": 0.0,
+   "max_invasive_focus_mm": 0.0,
+   "total_diameter_mm": 7.97,
+   "n_invasive_foci": 0,
+   "lepidic_frac": 1.0,
+   "stage": "AIS 原位腺癌(纯贴壁)"
+  },
+  {
+   "day": 3000,
+   "lepidic_mL": 0.4458,
+   "invasive_mL": 0.0,
+   "max_invasive_focus_mm": 0.0,
+   "total_diameter_mm": 9.53,
+   "n_invasive_foci": 0,
+   "lepidic_frac": 1.0,
+   "stage": "AIS 原位腺癌(纯贴壁)"
+  },
+  {
+   "day": 3800,
+   "lepidic_mL": 0.7249,
+   "invasive_mL": 0.0164,
+   "max_invasive_focus_mm": 3.2,
+   "total_diameter_mm": 11.38,
+   "n_invasive_foci": 1,
+   "lepidic_frac": 0.978,
+   "stage": "MIA 微浸润腺癌(浸润灶<=5mm)"
+  },
+  {
+   "day": 4400,
+   "lepidic_mL": 0.9798,
+   "invasive_mL": 0.0642,
+   "max_invasive_focus_mm": 3.57,
+   "total_diameter_mm": 12.55,
+   "n_invasive_foci": 3,
+   "lepidic_frac": 0.939,
+   "stage": "MIA 微浸润腺癌(浸润灶<=5mm)"
+  },
+  {
+   "day": 5000,
+   "lepidic_mL": 1.3064,
+   "invasive_mL": 0.127,
+   "max_invasive_focus_mm": 7.68,
+   "total_diameter_mm": 14.02,
+   "n_invasive_foci": 2,
+   "lepidic_frac": 0.911,
+   "stage": "贴壁为主型浸润性腺癌"
+  }
+ ],
+ "params": {
+  "VDT_lepidic_days": 811.0,
+  "VDT_invasive_days": 631.0,
+  "r_L_per_h": 3.561175403616653e-05,
+  "r_I_per_h": 4.577041604331387e-05,
+  "D_L_mm2_per_h": 3.131620708875808e-05,
+  "D_I_mm2_per_h": 2.676401278154751e-05,
+  "k_seed_per_voxel_h": 1.1e-08,
+  "o2_diffusion_mm": 0.15,
+  "necrosis_o2_threshold": 0.12,
+  "n_clones": 5,
+  "clone_r_rel": [
+   0.7,
+   0.9000000000000001,
+   1.0,
+   1.3,
+   1.7
+  ],
+  "clone_weight": [
+   0.3,
+   0.28,
+   0.22,
+   0.14,
+   0.06
+  ],
+  "grid": 80,
+  "res_mm": 0.4,
+  "box_mm": 32.0
+ },
+ "criteria": {
+  "AIS": "纯贴壁, 无浸润成分",
+  "MIA": "以贴壁为主, 任一浸润灶<=5mm",
+  "IAC": "浸润灶>5mm",
+  "source": "WHO/IASLC: MIA 为 <=3cm 且任一浸润灶 <=5mm"
+ },
+ "honesty": "氧场按进入实变区的深度衰减(扩散极限100-200um), 不是按到大血管的距离; 浸润起始为克隆事件, 速率 k_seed 是标定量, 不是实测",
+ "self_check": {
+  "simulated_lepidic_VDT_days": 788.3,
+  "literature_VDT_days": 811.0,
+  "deviation_pct": -2.8,
+  "first_invasion_day": 3800,
+  "cross_5mm_day": 5000,
+  "note": "倍增时间由模拟输出反算, 与作为输入的文献值比较; 二者相符说明数值积分没有偏离设定的生长率"
+ },
+ "volumes": {
+  "grid": 80,
+  "res_mm": 0.4,
+  "box_mm": 32.0,
+  "cols": 10,
+  "rows": 8,
+  "days": [
+   0,
+   400,
+   900,
+   1500,
+   2200,
+   3000,
+   3800,
+   4400,
+   5000
+  ],
+  "channels": "R=贴壁密度 G=浸润密度 B=亚克隆号x40",
+  "center_mm": [
+   133.28455698308795,
+   159.2181878131209,
+   239.03909689328594
+  ]
+ }
+}

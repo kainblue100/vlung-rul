@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>虚拟人右上叶 · 腺癌发生与整器官细胞场</title>
+<style>
+:root{--bg:#0d1117;--pan:#161b22;--bd:#30363d;--fg:#e6edf3;--dim:#8b949e;--acc:#58a6ff;--warn:#f0883e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 system-ui,Arial,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;height:100vh;overflow:hidden}
+#view{flex:1;position:relative;min-width:0}#view canvas{display:block}
+#hud{position:absolute;left:14px;top:12px;font-size:13px;background:rgba(13,17,23,.75);padding:9px 13px;border-radius:6px;border:1px solid var(--bd)}
+#stage{color:var(--warn);font-weight:600}#dayl{color:var(--acc);font-variant-numeric:tabular-nums}
+#scale{position:absolute;left:14px;bottom:34px;font-size:12px;color:var(--dim)}
+#hint{position:absolute;left:14px;bottom:10px;color:var(--dim);font-size:12px}
+#side{width:460px;overflow-y:auto;background:var(--pan);border-left:1px solid var(--bd);padding:18px 20px 60px}
+h1{font-size:19px;margin:0 0 2px}h2{font-size:13px;color:var(--acc);margin:22px 0 8px;border-bottom:1px solid var(--bd);padding-bottom:5px}
+.sub{color:var(--dim);font-size:12px;margin-bottom:14px}
+.warn{background:#2d1e10;border-left:3px solid var(--warn);padding:10px 12px;font-size:12.5px;margin:12px 0;border-radius:3px}
+.warn b{color:var(--warn)}
+label{display:block;margin:10px 0 3px;font-size:12.5px;color:var(--dim)}
+input[type=range]{width:100%}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+td{padding:4px 2px;border-bottom:1px solid #21262d;vertical-align:top}
+td:nth-child(2){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n{color:var(--dim);font-size:11.5px}
+tr.on td{color:var(--warn)}
+.src{color:#6e7681;font-size:11px;font-style:italic}
+button{background:#21262d;color:var(--fg);border:1px solid var(--bd);border-radius:5px;padding:7px 13px;cursor:pointer;font-size:12.5px}
+button:hover{background:#30363d}button.on{background:#1f6feb;border-color:#1f6feb}
+.btnrow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+ul{margin:6px 0;padding-left:19px;font-size:12.5px;color:var(--dim)}li{margin:3px 0}
+</style></head><body>
+<div id="view">
+ <div id="hud"><span id="dayl">第 0 天</span> · <span id="stage">AIS</span><div id="det" class="src"></div></div>
+ <div id="scale"></div>
+ <div id="hint">左键旋转 · 滚轮缩放（拉近会长出肺泡与细胞）· 右键平移</div>
+</div>
+<div id="side">
+ <h1>腺癌发生 · 整器官细胞场</h1>
+ <div class="sub">贴壁生长 → 微浸润 → 浸润性腺癌</div>
+ <div class="warn"><b>细胞不是存出来的。</b>该肺叶理论肺泡数约 <b>7144 万</b>，细胞十亿量级，
+ 不可能逐个渲染。这里只存一张 96³ 的组织纹理，<b>肺泡与细胞由着色器按位置程序化生成</b>——
+ 所以它们的<b>位置是构造的</b>，只有密度与组织类型来自本例 CT 分割。</div>
+
+ <h2>时间</h2>
+ <label>病程 <span id="dl" style="color:var(--acc)">第 0 天</span></label>
+ <input type="range" id="day" min="0" max="8" value="0" step="1"/>
+ <div class="btnrow"><button id="play">▶ 播放病程</button><button id="zoomin">推近到细胞</button><button id="zoomout">回到器官</button></div>
+
+ <h2>分期轨迹</h2>
+ <table id="traj"></table>
+ <div class="src" id="crit"></div>
+
+ <h2>自检</h2>
+ <table id="chk"></table>
+
+ <h2>模型参数</h2>
+ <table id="par"></table>
+
+ <h2>这个模型的边界</h2>
+ <ul id="lim">
+  <li>肺泡与细胞的<b>位置</b>是着色器里按哈希生成的，不是实测坐标；只有组织类型与密度来自 CT。</li>
+  <li>浸润起始建模为克隆事件，速率 k_seed 是为了让首次浸润落在合理年限而<b>标定</b>的，不是实测。</li>
+  <li>氧场按进入实变区的深度衰减（扩散极限 100–200 µm），这是更正后的设定；第一版按"到大动脉距离"算，错误地让全场缺氧。</li>
+  <li>没有模拟气腔播散(STAS)、血管/胸膜侵犯、坏死以外的排除标准。</li>
+  <li>生长率取自 Kakinuma 队列；另一队列报告倍增时间随浸润递减，两者矛盾，本模型只用了前者。</li>
+ </ul>
+</div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
+<script type="module" src="./genesis.js?v=1"></script>
+</body></html>
