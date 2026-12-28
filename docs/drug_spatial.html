@@ -8,66 +8,106 @@
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 system-ui,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;height:100vh;overflow:hidden}
 #view{flex:1;position:relative;min-width:0}
 #view canvas{display:block}
-#hint{position:absolute;left:12px;bottom:10px;color:var(--dim);font-size:12px}
+#hud{position:absolute;left:14px;top:12px;font-size:13px;background:rgba(13,17,23,.72);padding:8px 12px;border-radius:6px;border:1px solid var(--bd)}
+#phase{color:var(--acc);font-weight:600}
+#clock{color:var(--warn);font-variant-numeric:tabular-nums}
+#hint{position:absolute;left:14px;bottom:10px;color:var(--dim);font-size:12px}
 #side{width:470px;overflow-y:auto;background:var(--pan);border-left:1px solid var(--bd);padding:18px 20px 60px}
 h1{font-size:19px;margin:0 0 2px}
-h2{font-size:13px;color:var(--acc);margin:22px 0 8px;border-bottom:1px solid var(--bd);padding-bottom:5px;letter-spacing:.04em}
+h2{font-size:13px;color:var(--acc);margin:22px 0 8px;border-bottom:1px solid var(--bd);padding-bottom:5px}
 .sub{color:var(--dim);font-size:12px;margin-bottom:14px}
 .warn{background:#2d1e10;border-left:3px solid var(--warn);padding:10px 12px;font-size:12.5px;margin:12px 0;border-radius:3px}
 .warn b{color:var(--warn)}
 label{display:block;margin:9px 0 3px;font-size:12.5px;color:var(--dim)}
 select,input[type=range]{width:100%}
 select{background:#0d1117;color:var(--fg);border:1px solid var(--bd);border-radius:5px;padding:6px 8px;font-size:13px}
-.row{display:flex;gap:9px;align-items:center}
-.row>*{flex:1}
-.val{color:var(--acc);font-variant-numeric:tabular-nums;font-size:12.5px;text-align:right;flex:0 0 76px}
+.val{color:var(--acc);font-variant-numeric:tabular-nums;font-size:12.5px}
 table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
 td{padding:4px 2px;border-bottom:1px solid #21262d;vertical-align:top}
 td:nth-child(2){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 td.n{color:var(--dim);font-size:11.5px}
 canvas.plot{width:100%;height:132px;background:#0d1117;border:1px solid var(--bd);border-radius:5px;margin-top:8px}
-.chip{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;margin:2px 3px 2px 0;background:#21262d;color:var(--dim)}
+#sp,#stage{display:block;width:100%;background:#0d1117;border:1px solid var(--bd);border-radius:5px;margin-top:8px}
+#stage{height:150px}
+.chip{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;margin:2px 3px 2px 0;background:#21262d;color:var(--dim);cursor:pointer}
 .chip.on{background:#1f6feb33;color:var(--acc)}
 ul{margin:6px 0;padding-left:19px;font-size:12.5px;color:var(--dim)}
 li{margin:3px 0}
 .src{color:#6e7681;font-size:11px;font-style:italic}
-button{background:#21262d;color:var(--fg);border:1px solid var(--bd);border-radius:5px;padding:6px 11px;cursor:pointer;font-size:12.5px}
+button{background:#21262d;color:var(--fg);border:1px solid var(--bd);border-radius:5px;padding:7px 14px;cursor:pointer;font-size:13px}
 button:hover{background:#30363d}
-button.on{background:#1f6feb;border-color:#1f6feb}
-#sp{display:block;width:100%;background:#0d1117;border:1px solid var(--bd);border-radius:5px;margin-top:8px}
+.btnrow{display:flex;gap:8px;margin-top:8px}
 </style></head><body>
-<div id="view"><div id="hint">左键旋转 · 滚轮缩放 · 右键平移</div></div>
+<div id="view">
+ <div id="hud"><span id="phase">待机</span> &nbsp; <span id="clock"></span></div>
+ <div id="hint">左键旋转 · 滚轮缩放 · 右键平移</div>
+</div>
 <div id="side">
  <h1>空间转录组 × 药物递送</h1>
- <div class="sub">在重建的右上叶气道树与动脉树上</div>
+ <div class="sub">在重建的右上叶气道树上</div>
 
- <div class="warn"><b>这不是验证。</b>下面的空间转录组切片<b>来自其他患者</b>，与本例 CT <b>没有配准</b>，
- 它们的位置不代表本例解剖。药代参数取自监管说明书的群体结果，不是本例实测。<b>本页不构成任何给药建议。</b></div>
+ <div class="warn"><b>这不是验证。</b>空间转录组切片<b>来自其他患者</b>。下面的"强行配准"是
+ <b>我人为指定的</b>位置与朝向，不是由数据导出的——阴性对照一节量化了它有多空。
+ 药代参数取自监管说明书的群体结果，不是本例实测。<b>本页不构成任何给药建议。</b></div>
+
+ <h2>递送演示</h2>
+ <div class="btnrow"><button id="play">▶ 播放</button><button id="reset">复位</button></div>
+ <label>时间慢放：细胞尺度下 1 秒 = <span id="tsL" class="val">6</span> 小时</label>
+ <input type="range" id="tscale" min="1" max="24" value="6" step="1"
+   oninput="document.getElementById('tsL').textContent=this.value"/>
+ <div id="pathinfo" class="src"></div>
 
  <h2>给药方案</h2>
- <label>药物</label>
- <select id="drug"></select>
+ <label>药物</label><select id="drug"></select>
  <div id="drugmeta" class="src" style="margin-top:5px"></div>
  <label>剂量 <span id="doseL" class="val"></span></label>
  <input type="range" id="dose" min="10" max="200" value="100" step="5"/>
+ <label>肿瘤体积倍增时间 <span class="val"><span id="vdtL">631</span> 天</span></label>
+ <select id="vdt" onchange="document.getElementById('vdtL').textContent=this.value">
+  <option value="811">811 天 — AIS（Kakinuma 前瞻队列）</option>
+  <option value="802">802 天 — MIA（同上）</option>
+  <option value="631" selected>631 天 — 浸润性腺癌（同上）</option>
+  <option value="2064">2064 天 — AAH/AIS（另一队列，CT 纵向）</option>
+  <option value="935">935 天 — MIA（同上）</option>
+  <option value="738">738 天 — 浸润性腺癌（同上）</option>
+  <option value="248">248 天 — 实性结节</option>
+ </select>
+ <div class="src">两套文献互相矛盾：前者报告 AIS/MIA/浸润癌的倍增时间<b>无统计学差异</b>（811/802/631 天），
+ 后者报告随浸润程度<b>递减</b>（2064→935→738 天）。两套都列出，不替您选。</div>
  <div id="aer" style="display:none">
-   <label>气溶胶空气动力学中值直径 MMAD <span id="mmadL" class="val"></span></label>
+   <label>气溶胶 MMAD <span id="mmadL" class="val"></span></label>
    <input type="range" id="mmad" min="0" max="2" value="1" step="1"/>
-   <div class="src">沉积按重建气道树逐级计算：撞击 Chan&amp;Lippmann 式、沉降 Pich 1972、扩散 Ingham 1975</div>
+   <div class="src">沉积按重建气道树逐级计算：撞击 Chan&amp;Lippmann、沉降 Pich 1972、扩散 Ingham 1975</div>
  </div>
 
- <h2>血药浓度</h2>
+ <h2>血药浓度 <span class="src">病灶相对体积 <span id="vol" class="val">100%</span></span></h2>
  <canvas class="plot" id="pk"></canvas>
  <table id="pktab"></table>
 
+ <div class="src" style="margin-top:6px">Emax <b>不是实测速率常数</b>，是反解出来的：
+让模型在公认的反应幅度与时间上对齐（奥希替尼 6 周达 RECIST 部分缓解）。
+原先用的 0.05/h 会导致单次给药一周灭瘤 99.9%，与临床不符，已废弃。</div>
  <h2 id="depH">气道逐级沉积</h2>
  <div id="depbox"></div>
+
+ <h2>细胞尺度构成</h2>
+ <div id="celldrv" class="src"></div>
+
+ <h2>强行配准 · 误差表</h2>
+ <table id="regtab"></table>
+ <div id="regnote" class="src" style="margin-top:8px"></div>
+ <div style="color:var(--dim);font-size:12px;margin-top:6px">人为指定的部分：</div>
+ <ul id="regchoice"></ul>
 
  <h2>分子模块（空间转录组）</h2>
  <label>切片</label><select id="sec"></select>
  <div id="chips"></div>
  <canvas id="sp" width="420" height="420"></canvas>
  <div id="secmeta" class="src"></div>
+
+ <h2>浸润前分期（AIS / MIA）</h2>
+ <canvas id="stage"></canvas>
+ <div id="stagenote" class="src"></div>
 
  <h2>要真正标定本例，还缺这些实测</h2>
  <ul id="gaps"></ul>

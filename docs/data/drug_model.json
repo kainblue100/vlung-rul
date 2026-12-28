@@ -3,7 +3,9 @@
   "species": "human",
   "description": "人肺腺癌药物递送 PK/PD 参数。浓度 uM, 时间 h。",
   "honesty": "PK 参数取自监管说明书的群体药代结果, 不是本模型测得。状态敏感性乘子是与化疗抵抗文献方向一致的定性假设, 未经拟合。本模型不是给药建议。",
-  "difference_from_reference": "参照项目(小鼠异种移植)用 exp(-d/L) 的血管距离衰减。本版改为: 静脉途径按重建动脉树的供血区灌注; 吸入途径按重建气道树逐级沉积物理计算。"
+  "difference_from_reference": "参照项目(小鼠异种移植)用 exp(-d/L) 的血管距离衰减。本版改为: 静脉途径按重建动脉树的供血区灌注; 吸入途径按重建气道树逐级沉积物理计算。",
+  "dosing": "多剂量叠加(线性药代): 按各药给药间隔重复给药, 不是单次给药",
+  "pd_honesty": "Emax 不是实测速率常数, 而是反解出来的: 让模型在公认的反应幅度与时间上对齐。原先 0.05/h 会导致单次给药一周灭瘤 99.9%, 与临床不符, 已废弃。"
  },
  "patient": {
   "bsa_m2": 1.79,
@@ -37,7 +39,7 @@
    "pd": {
     "ec50_um": 0.015,
     "ec50_source": "EGFR 突变系细胞 IC50 ~10-20 nM  LIT",
-    "emax_kill_per_h": 0.05,
+    "emax_kill_per_h": 0.001113,
     "hill": 1.4,
     "delay_h": 12.0,
     "state_sensitivity": {
@@ -47,7 +49,9 @@
      "angiogenesis": 1.0,
      "myeloid": 1.0,
      "_note": "EMT 态与 EGFR-TKI 抵抗相关, 方向性假设, 未拟合  ASSUMPTION"
-    }
+    },
+    "emax_calibration": "按 RECIST 部分缓解=直径-30%=体积-65%; EGFR-TKI 典型首次评估 6-8 周 反解; 多剂量叠加, 倍增时间 631 天",
+    "emax_source": "CALIBRATED_TO_CLINICAL_RESPONSE (非实测速率常数)"
    }
   },
   "pemetrexed": {
@@ -74,7 +78,7 @@
    "pd": {
     "ec50_um": 0.2,
     "ec50_source": "NSCLC 系类别典型值  LIT",
-    "emax_kill_per_h": 0.04,
+    "emax_kill_per_h": 0.003883,
     "hill": 1.6,
     "delay_h": 16.0,
     "state_sensitivity": {
@@ -84,7 +88,9 @@
      "angiogenesis": 0.9,
      "myeloid": 1.0,
      "_note": "抗代谢药作用于 S 期, 增殖态最敏感  ASSUMPTION"
-    }
+    },
+    "emax_calibration": "按 培美曲塞+铂一线 ORR 约 30%; 取 4 周期(12周)后体积-30% 作为群体中位量级 反解; 多剂量叠加, 倍增时间 631 天",
+    "emax_source": "CALIBRATED_TO_CLINICAL_RESPONSE (非实测速率常数)"
    }
   },
   "inhaled_aerosol": {
@@ -107,7 +113,7 @@
    },
    "pd": {
     "ec50_um": 0.1,
-    "emax_kill_per_h": 0.03,
+    "emax_kill_per_h": 0.000579,
     "hill": 1.5,
     "delay_h": 10.0,
     "state_sensitivity": {
@@ -117,7 +123,9 @@
      "angiogenesis": 1.0,
      "myeloid": 1.0,
      "_note": "示例  ASSUMPTION"
-    }
+    },
+    "emax_calibration": "按 示例药物, 取 4 周体积-20% 作为示例幅度, 无临床对应 反解; 多剂量叠加, 倍增时间 631 天",
+    "emax_source": "CALIBRATED_TO_CLINICAL_RESPONSE (非实测速率常数)"
    }
   }
  },

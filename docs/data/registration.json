@@ -1,0 +1,66 @@
+{
+ "declared_transform": {
+  "plane": "轴位, z=185 (B3 供区体素最多的层)",
+  "center_voxel": [
+   212.8,
+   197.3
+  ],
+  "rotation_deg": 0.0,
+  "scale": 1.0,
+  "spacing_zyx_mm": [
+   1.0,
+   0.7421875,
+   0.7421875
+  ]
+ },
+ "arbitrary_choices": [
+  "切片平面(z)由我指定, 不是由数据导出",
+  "切片中心取 B3 供区质心, 由我指定",
+  "面内旋转设为 0 度, 没有任何依据",
+  "哪张切片放在哪一层也由我指定",
+  "切片之间的相对位置没有意义, 它们来自不同患者的不同肿瘤"
+ ],
+ "unquantifiable_error": "最根本的误差无法量化: 切片上的组织与本例该位置的组织毫无对应关系。下面的百分比只说明'几何上放得进去吗', 不说明'放对了吗'。",
+ "negative_control": "若配准有真实意义, 血管生成评分应与到最近血管的距离负相关, 缺氧评分应正相关。实测相关系数见各切片, 接近 0 即表明该配准不携带空间信息。",
+ "sections": [
+  {
+   "id": "GSM9946386_LUAD-SMC-103",
+   "label": "LUAD-SMC-103 原发浸润灶",
+   "n": 300,
+   "out_of_rul_pct": 0.0,
+   "in_b3_pct": 100.0,
+   "in_airway_lumen_pct": 0.0,
+   "in_vessel_pct": 1.33,
+   "median_d_vessel_mm": 3.52,
+   "median_d_airway_mm": 56.82,
+   "r_angiogenesis_vs_dvessel": 0.04,
+   "r_hypoxia_vs_dvessel": -0.027
+  },
+  {
+   "id": "GSM10192475_LUAD_UHC_24",
+   "label": "LUAD-UHC-24 原发浸润灶",
+   "n": 300,
+   "out_of_rul_pct": 0.0,
+   "in_b3_pct": 100.0,
+   "in_airway_lumen_pct": 0.0,
+   "in_vessel_pct": 1.33,
+   "median_d_vessel_mm": 3.71,
+   "median_d_airway_mm": 57.0,
+   "r_angiogenesis_vs_dvessel": 0.119,
+   "r_hypoxia_vs_dvessel": 0.16
+  },
+  {
+   "id": "GSM9946387_LUAD-LN1",
+   "label": "LUAD-LN1 淋巴结转移",
+   "n": 300,
+   "out_of_rul_pct": 0.0,
+   "in_b3_pct": 100.0,
+   "in_airway_lumen_pct": 0.0,
+   "in_vessel_pct": 3.67,
+   "median_d_vessel_mm": 3.71,
+   "median_d_airway_mm": 57.3,
+   "r_angiogenesis_vs_dvessel": -0.097,
+   "r_hypoxia_vs_dvessel": 0.021
+  }
+ ]
+}

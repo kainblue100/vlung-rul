@@ -1,7 +1,7 @@
 {
- "n": 9100,
+ "n": 19262,
  "n_conducting": 1507,
- "n_terminal_bronchioles": 7593,
+ "n_terminal_bronchioles": 7574,
  "summary": {
   "B1": {
    "volume_ml": 528.4362243652344,
@@ -29,6 +29,8 @@
   }
  },
  "rul_volume_ml": 1285.928645324707,
- "layout": "[u32 n][u32 0][f32 n*6 seg][f32 n*4 d,order,segcode,is_tb]",
- "note": "段支气管->小叶支气管为体积填充生成; 终末细支气管按 Horsfield 9.85/小叶支气管"
+ "layout": "[u32 n][u32 0][f32 n*6 seg][f32 n*4 d,order,segcode,kind] kind:0=传导 1=终末细支气管 2=小叶内",
+ "note": "段支气管->小叶支气管为体积填充生成; 终末细支气管按 Horsfield 9.85/小叶支气管",
+ "n_intralobular": 10181,
+ "fix": "修正放射状(蒲公英)伪影: 小叶内改为二分亚树, 终末细支气管位于末梢"
 }
