@@ -54,7 +54,9 @@ void main(){
   t0=max(t0,0.0);
   if(t0>=tE){ discard; }
   float span=tE-t0;
-  const int STEPS=110;
+  const int STEPS=150;
+  // 细胞尺度下必须把步长压到远小于肺泡直径(0.325mm), 否则混叠成一片
+  if(cellMode>0.5){ span=min(span, 9.0); }
   float dt=span/float(STEPS);
   vec3 acc=vec3(0.0); float alpha=0.0;
   for(int i=0;i<STEPS;i++){
@@ -88,8 +90,8 @@ void main(){
     // 近距离: 长出肺泡与细胞
     if(cellMode>0.5){
       vec3 cid; float d=alveolus(p,cid);
-      float wall=smoothstep(0.158,0.132,d);            // 肺泡壁
-      float air =smoothstep(0.100,0.145,d);            // 腔
+      float wall=smoothstep(0.150,0.108,d);            // 肺泡壁
+      float air =smoothstep(0.090,0.140,d);            // 腔
       dens=dens*0.25+wall*(0.16+0.5*lep+0.9*inv)*paren;
       col=mix(col,vec3(0.72,0.76,0.82),wall*0.5);
       // 细胞: 壁上按哈希放置
@@ -103,7 +105,7 @@ void main(){
       }
       dens*=1.6;
     }
-    float a=1.0-exp(-dens*dt*1.15);
+    float a=1.0-exp(-dens*dt*(cellMode>0.5?9.0:1.15));
     acc+=(1.0-alpha)*col*a; alpha+=(1.0-alpha)*a;
   }
   if(alpha<0.004) discard;
