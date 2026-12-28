@@ -71,14 +71,14 @@ function buildMicro(){
   const P=DEL.patch, S=radius*0.9/P.size_mm;    // 放大到与器官同量级便于镜头过渡
   const dummy=new THREE.Object3D();
   const alv=new THREE.InstancedMesh(new THREE.SphereGeometry(P.r_mm*S*0.92,12,8),
-     new THREE.MeshStandardMaterial({color:0x2a3340,roughness:.95,transparent:true,opacity:.30}),P.alveoli.length);
+     new THREE.MeshStandardMaterial({color:0x2a3340,roughness:.95,transparent:true,opacity:.16}),P.alveoli.length);
   P.alveoli.forEach((p,i)=>{dummy.position.set(p[0]*S,p[1]*S,p[2]*S);dummy.updateMatrix();alv.setMatrixAt(i,dummy.matrix);});
   micro.add(alv); alvMesh=alv;
-  const tum=new THREE.InstancedMesh(new THREE.SphereGeometry(P.r_mm*S*0.26,10,8),
+  const tum=new THREE.InstancedMesh(new THREE.SphereGeometry(P.r_mm*S*0.11,10,8),
      new THREE.MeshStandardMaterial({color:0xd66b6b,roughness:.6}),P.tumor.length);
   P.tumor.forEach((p,i)=>{tumBase.push([p[0]*S,p[1]*S,p[2]*S]);});
   micro.add(tum); tumMesh=tum;
-  const imm=new THREE.InstancedMesh(new THREE.SphereGeometry(P.r_mm*S*0.20,10,8),
+  const imm=new THREE.InstancedMesh(new THREE.SphereGeometry(P.r_mm*S*0.086,10,8),
      new THREE.MeshStandardMaterial({color:0x6fd3a0,emissive:0x1b4d35,roughness:.5}),P.immune.length);
   P.immune.forEach((p,i)=>{immBase.push([p[0]*S,p[1]*S,p[2]*S]);immPhase.push(Math.random()*6.283);});
   micro.add(imm); immMesh=imm;
@@ -235,7 +235,7 @@ function tick(dt){
     const u=sm(0,ZOOM_S,T);
     micro.scale.setScalar(0.05+0.95*u);
     ctl.target.lerp(tgt,0.15);
-    const want=tgt.clone().add(new THREE.Vector3(radius*0.55*(1-u)+radius*0.10*u,radius*0.22,radius*0.30*(1-u)+radius*0.10*u));
+    const want=tgt.clone().add(new THREE.Vector3(radius*(0.55*(1-u)+0.80*u),radius*(0.22*(1-u)+0.45*u),radius*(0.30*(1-u)+0.80*u)));
     cam.position.lerp(want,0.1);
     $('clock').textContent=`推近 ×${(1/(1.02-u)).toFixed(1)}`;
     if(T>=ZOOM_S){T=0;hours=0;setPhase(PH.CELL);}
