@@ -6,3 +6,7 @@ runs/ct/*.nii.gz
 runs/ct2/*.nii.gz
 runs/*.log
 __pycache__/
+data/luad_spatial/*.h5
+data/luad_spatial/*.tar.gz
+data/luad_spatial/*.log
+runs/spatial/*.npz
