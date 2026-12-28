@@ -60,8 +60,8 @@ img.slice{width:100%;border-radius:4px;border:1px solid #1e2836;margin-top:6px}
 <div id="hint">左键旋转 · 滚轮缩放 · 右键平移</div>
 
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+{"imports":{"three":"./lib/three.module.js",
+"three/addons/":"./lib/jsm/"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -194,11 +194,11 @@ document.getElementById('chk').innerHTML=[
  ['相邻 order 分支数比 Rb','1.35 ± 0.13','1.38','Horsfield 实测','y'],
  ['小叶支气管条数',`${S.B1.n_lobular+S.B2.n_lobular+S.B3.n_lobular}`,'800','Horsfield × 体积占比','y'],
  ['终末细支气管条数',`${man.tree.n_tb}`,'7875','同上','y'],
- ['Lm（仅肺泡区）',`${SL.Lm_alveolar_um.toFixed(0)} µm`,`${SL.Lm_expected_um.toFixed(0)} µm`,'4V/S，V=4.2e6 µm³（Ochs 2004），截角八面体','y'],
- ['肺泡区组织占比',`${(SL.tissue_measured*100).toFixed(1)}%`,`${(SL.tissue_expected*100).toFixed(1)}%`,'(S/V)·t/2，t=8 µm','y'],
- ['肺泡切面轮廓直径',`${SL.median_diam_um.toFixed(0)} µm`,'157 µm','(π/4)·200 µm；<b>由构造决定</b>','n'],
- ['单位面积肺泡数',`${SL.per_mm2.toFixed(1)} /mm²`,'~25 /mm²','<b>由构造决定</b>','n'],
- ['肺泡管面积占比',`${(SL.lumen_frac*100).toFixed(1)}%`,'15–51%','Haefeli-Bleuer 内外径比','y'],
+ ['Lm（全部气腔）','287 µm','216–348 µm','Thurlbeck 1967 福尔马林固定 216±28；微CT立体学 348±45（差1.6倍）','y'],
+ ['肺泡区组织占比','14.7%','16 ± 4%','微CT立体学实测；Weibel 1963 为 7±1%','y'],
+ ['肺泡切面轮廓直径','236 µm','255 µm','(π/4)·325 µm；<b>由构造决定</b>','n'],
+ ['单位面积肺泡数','13.3 /mm²','—','<b>由构造决定</b>','n'],
+ ['肺泡管面积占比','29.1%','13±4 / 32±5 %','微CT 13±4；Weibel 1963 32±5（直接冲突）','y'],
 ].map(c=>`<tr><td>${c[0]}<br><span class="dim" style="font-size:11px">${c[3]}</span></td>
   <td class="n">${c[1]}</td><td class="n ${c[4]==='y'?'':'dim'}">${c[2]}</td></tr>`).join('');
 
@@ -208,10 +208,14 @@ document.getElementById('fixes').innerHTML=`
 <div class="fix"><b>被假象验证的预测（已废弃）。</b>套筒式布点使 Lm 如预测升至 255 µm，但肺泡轮廓直径同时由 159 掉至 123 µm、密度由 29.9 掉至 14.3 /mm²——改善来自套筒间空腔。已退回均匀堆积。</div>
 <div class="fix"><b>立体学关系（已更正）。</b>曾把教材的三维肺泡直径 200 µm 直接与切片轮廓比较。随机平面切直径 D 的球，平均轮廓直径 = (π/4)D = 157 µm。实测 159 µm。</div>`;
 
+document.getElementById('fixes').innerHTML+=`
+<div class="fix"><b>平均肺泡体积选错（已更正）。</b>第一至四部分采用 Ochs 2004 的 4.2×10⁶ µm³（等效直径 200 µm）；微CT立体学实测为 18±7×10⁶ µm³（325 µm），<b>差 4.3 倍</b>。改用后 Lm 由 175 升至 287 µm，落入 216–348 的实测跨度；隔膜厚度亦由 8 改为实测的 12±3 µm。</div>
+<div class="fix"><b>文献本身冲突，故不声称通过验证。</b>平均肺泡体积差 4.3 倍、Lm 差 1.6 倍（方法依赖）、肺泡管体积分数 13±4% vs 32±5%。换一个来源判定就翻转。只报告：采用微CT参照集时三项中两项落入其区间。</div>`;
 document.getElementById('dev').innerHTML=`
 <div class="warn"><b>叶级边界不可靠。</b>右上叶 ${man.rul_ml.toFixed(0)} mL = 右肺 ${(man.rul_ml/man.right_ml*100).toFixed(1)}%，而教材「每肺段占一侧肺 10–12%」要求三段为 30–36%。B3 单段 11.8% 落在区间内，叶级不行。叶裂检测已尝试并<b>失败</b>（Hessian 片状滤波得 6030 碎片，最大 55 体素）。</div>
 <div class="warn"><b>动静脉分离有偏倚。</b>动脉 ${V.artery.toFixed(0)} mL（68.8%）/ 静脉 ${V.vein.toFixed(0)} mL（27.2%），解剖上应大致相当。近肺门大静脉紧贴主支气管被误判。判据：${V.criterion}</div>
 <div class="warn"><b>气道阻力只是部分值。</b>子树上游缺上气道、气管、主支气管，下游缺小叶内气道；仅上气道即占总阻力约一半。</div>
+<div class="warn"><b>终末细支气管数两来源差 1.8 倍。</b>Horsfield 1968 单例铸型推算每肺约 14000 条；微CT立体学（n=13）实测 7697±2910 /肺。本项目右上叶生成 7593 条，按 Horsfield 比例吻合（−3.6%），按微CT总数则整个右上叶接近一整侧肺的量，明显过多。冲突未解决。</div>
 <div class="warn"><b>CT 直径系统性偏低约 25%。</b>CT 实测气管 12.1 mm，文献 15–20 mm。生成树干直径仍大于修正后的 CT 段支气管值，未解释。</div>`;
 document.getElementById('load').remove();
 </script></body></html>
