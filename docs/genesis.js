@@ -24,7 +24,7 @@ varying vec3 vLocal;
 uniform sampler2D organTex, genTex;
 uniform vec3 boxSize, camLocal, lesionMin, lesionSize;
 uniform vec2 organGrid, organTile, genGrid, genTile;
-uniform float organN, genN, cellMode, tumorOn;
+uniform float organN, genN, cellMode, tumorOn, fadeVol;
 
 vec4 atlas(sampler2D t, vec3 uvw, float n, vec2 grid, vec2 tile){
   uvw=clamp(uvw,0.0,1.0);
@@ -111,7 +111,7 @@ void main(){
     acc+=(1.0-alpha)*col*a; alpha+=(1.0-alpha)*a;
   }
   if(alpha<0.004) discard;
-  gl_FragColor=vec4(acc/max(alpha,1e-4),alpha);
+  gl_FragColor=vec4(acc/max(alpha,1e-4),alpha*fadeVol);
 }`;
 
 function tex(url){ return new Promise(res=>{
@@ -216,7 +216,7 @@ let mat;
       lesionMin:{value:lesMin},lesionSize:{value:lesSize},
       organGrid:{value:new THREE.Vector2(ORG.nx,ORG.ny)},organTile:{value:new THREE.Vector2(ORG.cols,ORG.rows)},
       genGrid:{value:new THREE.Vector2(V.grid,V.grid)},genTile:{value:new THREE.Vector2(V.cols,V.rows)},
-      organN:{value:ORG.nz},genN:{value:V.grid},cellMode:{value:0},tumorOn:{value:1}}});
+      organN:{value:ORG.nz},genN:{value:V.grid},cellMode:{value:0},tumorOn:{value:1},fadeVol:{value:1}}});
   mesh=new THREE.Mesh(new THREE.BoxGeometry(bs.x,bs.y,bs.z),mat); scene.add(mesh);
   const R=bs.length()*0.5;
   cam.position.set(R*1.25,R*0.35,R*1.1); ctl.target.set(0,0,0); ctl.update();
@@ -280,10 +280,12 @@ let mat;
       const di=+$('day').value;
       if(di!==patchDay||ctl.target.distanceTo(patchCtr)>PATCH_MM*0.35) buildPatch(ctl.target.clone(),di);
       if(patch) patch.visible=true;
-      mat.uniforms.tumorOn.value=0.0;                    // 近处让几何说话, 体渲染退到背景
+      mat.uniforms.tumorOn.value=0.0;
+      mat.uniforms.fadeVol.value=0.06;                   // 体渲染几乎隐去, 否则糊住细胞
     } else {
       if(patch) patch.visible=false;
       mat.uniforms.tumorOn.value=1.0;
+      mat.uniforms.fadeVol.value=1.0;
     }
     $('scale').textContent=cells
       ? `细胞尺度 · 实例化几何 · 肺泡 325 µm · 细胞 18 µm（程序化生成）`
